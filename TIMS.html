@@ -391,10 +391,18 @@
         : GOOGLE_SHEET_CSV_URL;
 
       const response = await fetch(fetchUrl);
-      if (!response.ok) throw new Error(`HTTP 錯誤 (${response.status})`);
-      
-      const csvText = await response.text();
-      const parsed = parseCSV(csvText);
+      const controller = new AbortController();
+const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 秒逾時
+
+try {
+  const response = await fetch(fetchUrl, { signal: controller.signal });
+  clearTimeout(timeoutId);
+  // ... 原有解析邏輯 ...
+} catch (err) {
+  clearTimeout(timeoutId);
+  const msg = err.name === 'AbortError' ? '連線逾時（超過 8 秒）' : err.message;
+  // ... 原有快取與錯誤顯示邏輯 ...
+}
 
       if (parsed.length === 0) throw new Error("解析不到任何題目，請確認試算表格式與欄位標題。");
 
