@@ -10,6 +10,7 @@
       --primary-light: #3b82f6;
       --success: #16a34a;
       --danger: #dc2626;
+      --warning: #d97706;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -67,6 +68,9 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
     .tab-btn:hover { background: #f8fafc; }
     .tab-btn.active {
@@ -74,6 +78,23 @@
       color: white;
       border-color: var(--primary-light);
       box-shadow: 0 2px 4px rgba(59,130,246,0.3);
+    }
+    .tab-btn.wrong-tab.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      box-shadow: 0 2px 4px rgba(220,38,38,0.3);
+    }
+    .count-pill {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.8rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .tab-btn.wrong-tab.active .count-pill {
+      background: white;
+      color: var(--danger);
     }
 
     /* 控制列 */
@@ -101,6 +122,8 @@
     .btn:hover { opacity: 0.9; }
     .btn-primary { background: var(--primary-light); color: white; }
     .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
     .btn-outline { background: transparent; border: 1px solid #94a3b8; color: var(--text); }
 
     /* 篩選器（學習模式用） */
@@ -141,6 +164,7 @@
       gap: 0.5rem;
       margin-bottom: 0.75rem;
       font-size: 0.85rem;
+      flex-wrap: wrap;
     }
     .badge {
       padding: 0.15rem 0.6rem;
@@ -151,6 +175,7 @@
     }
     .badge.theory { background: #dbeafe; color: #1e40af; }
     .badge.practice { background: #fef3c7; color: #92400e; }
+    .badge.mistake { background: #fee2e2; color: #b91c1c; }
 
     .q-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; }
 
@@ -183,14 +208,22 @@
     }
     .explanation strong { color: #0f172a; }
 
-    .loading-spinner { text-align: center; padding: 3rem; color: var(--muted); font-size: 1.1rem; }
+    .loading-spinner, .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      background: var(--card);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
   </style>
 </head>
 <body>
 
 <header>
   <h1>行銷學線上模擬測驗與題庫學習系統</h1>
-  <p>雲端題庫即時同步 ｜ 支援「理論題 50 題測驗」、「實務題 50 題測驗」及「全題庫學習模式」</p>
+  <p>雲端題庫即時同步 ｜ 支援「理論題 50 題測驗」、「實務題 50 題測驗」、「全題庫學習」與「錯題複習重測」</p>
 </header>
 
 <div class="container">
@@ -204,16 +237,35 @@
   <div class="mode-tabs">
     <button class="tab-btn active" id="tab-theory" onclick="switchMode('theory')">📘 理論題測驗 (隨機50題)</button>
     <button class="tab-btn" id="tab-practice" onclick="switchMode('practice')">💼 實務題測驗 (隨機50題)</button>
-    <button class="tab-btn" id="tab-study" onclick="switchMode('study')">📚 全部題目學習模式 (含答案解析)</button>
+    <button class="tab-btn" id="tab-study" onclick="switchMode('study')">📚 全部題目學習模式</button>
+    <button class="tab-btn wrong-tab" id="tab-mistakes" onclick="switchMode('mistakes')">
+      🚨 錯題複習模式 <span class="count-pill" id="mistakeCountPill">0</span>
+    </button>
   </div>
 
-  <!-- 測驗操作與學習篩選控制列 -->
+  <!-- 測驗操作、學習篩選與錯題控制列 -->
   <div class="control-panel" id="controlPanel">
     <div id="modeTitle" style="font-weight: 600;">目前模式：理論題模擬測驗（共 50 題，每題 2 分）</div>
-    <div id="quizActions" style="display: flex; gap: 0.5rem;">
+    
+    <!-- 一般隨機測驗操作 -->
+    <div id="quizActions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
       <button class="btn btn-primary" onclick="generateQuiz()">🔄 重新抽題</button>
       <button class="btn btn-success" onclick="submitQuiz()">✅ 交卷並查看解析</button>
     </div>
+
+    <!-- 錯題重測交卷操作 -->
+    <div id="mistakeQuizActions" style="display: none; gap: 0.5rem; flex-wrap: wrap;">
+      <button class="btn btn-outline" onclick="switchMode('mistakes')">↩️ 返回錯題清單</button>
+      <button class="btn btn-success" onclick="submitQuiz()">✅ 交卷並更新錯題本</button>
+    </div>
+
+    <!-- 錯題清單操作 -->
+    <div id="mistakeListActions" style="display: none; gap: 0.5rem; flex-wrap: wrap;">
+      <button class="btn btn-warning" onclick="startMistakeQuiz()">🎯 針對錯題重測</button>
+      <button class="btn btn-danger" onclick="clearMistakes()">🗑️ 清空錯題本</button>
+    </div>
+
+    <!-- 學習模式篩選 -->
     <div id="studyFilters" class="filter-bar" style="display: none;">
       <select id="filterChapter" onchange="renderStudyMode()">
         <option value="ALL">所有章節</option>
@@ -246,15 +298,77 @@
   const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS0jySWJswosM2IUvZA1ckl227gIFxjcJ2F-kqTz86CHl7Cz41d1rF7WKJbea2uKRfO7kyxpNK2n-tK/pubhtml";
 
   const CACHE_KEY = "tims_marketing_db_cache_v1";
+  const MISTAKES_KEY = "tims_marketing_mistakes_v1";
+
   let allQuestions = [];
-  let currentMode = 'theory'; // 'theory' | 'practice' | 'study'
+  let mistakesMap = {}; // { [questionKey]: { count: number, lastWrongAt: string } }
+  let currentMode = 'theory'; // 'theory' | 'practice' | 'study' | 'mistakes' | 'mistake_quiz'
   let currentQuizQuestions = [];
   let isSubmitted = false;
 
-  // 頁面載入時自動連線 Google Sheets
+  // 頁面載入時初始化錯題本並連線 Google Sheets
   window.addEventListener('DOMContentLoaded', () => {
+    loadMistakes();
+    updateMistakeBadge();
     fetchDatabase(false);
   });
+
+  // 取得題目唯一鍵值（優先使用題號+題目避免跨章節重複題號衝突）
+  function getQuestionKey(q) {
+    return `${q.id || ''}__${q.question}`;
+  }
+
+  // 讀取錯題紀錄
+  function loadMistakes() {
+    try {
+      const raw = localStorage.getItem(MISTAKES_KEY);
+      mistakesMap = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      mistakesMap = {};
+    }
+  }
+
+  // 儲存錯題紀錄
+  function saveMistakes() {
+    localStorage.setItem(MISTAKES_KEY, JSON.stringify(mistakesMap));
+    updateMistakeBadge();
+  }
+
+  // 更新分頁按鈕上的錯題數量
+  function updateMistakeBadge() {
+    const count = Object.keys(mistakesMap).length;
+    const pill = document.getElementById('mistakeCountPill');
+    if (pill) pill.textContent = count;
+  }
+
+  // 記錄答錯題目
+  function recordMistake(q) {
+    const key = getQuestionKey(q);
+    const prev = mistakesMap[key] || { count: 0 };
+    mistakesMap[key] = {
+      count: prev.count + 1,
+      lastWrongAt: new Date().toISOString()
+    };
+  }
+
+  // 移除已答對的錯題
+  function resolveMistake(q) {
+    const key = getQuestionKey(q);
+    if (mistakesMap[key]) {
+      delete mistakesMap[key];
+    }
+  }
+
+  // 清空錯題本
+  function clearMistakes() {
+    if (Object.keys(mistakesMap).length === 0) return;
+    if (!confirm('確定要清空所有累積的錯題紀錄嗎？此操作無法復原。')) return;
+    mistakesMap = {};
+    saveMistakes();
+    if (currentMode === 'mistakes') {
+      renderMistakesList();
+    }
+  }
 
   // 抓取並解析 Google Sheets CSV
   async function fetchDatabase(forceRefresh = false) {
@@ -272,7 +386,6 @@
     statusText.textContent = "⏳ 正在與 Google Sheets 雲端資料庫同步...";
 
     try {
-      // 加上時間戳記避免瀏覽器快取舊資料
       const fetchUrl = forceRefresh 
         ? `${GOOGLE_SHEET_CSV_URL}${GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?'}t=${Date.now()}`
         : GOOGLE_SHEET_CSV_URL;
@@ -296,7 +409,6 @@
 
     } catch (err) {
       console.error("Google Sheets 讀取失敗:", err);
-      // 若網路失敗，嘗試讀取本機快取
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         allQuestions = JSON.parse(cached);
@@ -312,7 +424,7 @@
     }
   }
 
-  // 完整的 RFC 4180 CSV 解析器（可正確處理題目或解析內含逗號、換行與雙引號）
+  // RFC 4180 CSV 解析器
   function parseCSV(text) {
     const rows = [];
     let currentRow = [];
@@ -359,11 +471,10 @@
       rows.push(currentRow);
     }
 
-    // 跳過標題列，轉換為物件陣列
     const questions = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
-      if (r.length < 9 || !r[3]) continue; // 忽略空行
+      if (r.length < 9 || !r[3]) continue;
       questions.push({
         id: r[0],
         chapter: r[1],
@@ -385,25 +496,54 @@
       chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
   }
 
+  // 隱藏所有操作列區塊
+  function hideAllActionBars() {
+    document.getElementById('quizActions').style.display = 'none';
+    document.getElementById('mistakeQuizActions').style.display = 'none';
+    document.getElementById('mistakeListActions').style.display = 'none';
+    document.getElementById('studyFilters').style.display = 'none';
+  }
+
   // 切換學習/測驗模式
   function switchMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(`tab-${mode}`).classList.add('active');
+    const tabId = mode === 'mistake_quiz' ? 'tab-mistakes' : `tab-${mode}`;
+    const activeTab = document.getElementById(tabId);
+    if (activeTab) activeTab.classList.add('active');
+
     document.getElementById('scoreBanner').style.display = 'none';
+    hideAllActionBars();
 
     if (mode === 'study') {
       document.getElementById('modeTitle').textContent = `目前模式：全題庫學習模式（共 ${allQuestions.length} 題）`;
-      document.getElementById('quizActions').style.display = 'none';
       document.getElementById('studyFilters').style.display = 'flex';
       renderStudyMode();
+    } else if (mode === 'mistakes') {
+      const mistakeList = getMistakeQuestions();
+      document.getElementById('modeTitle').textContent = `目前模式：錯題複習模式（共 ${mistakeList.length} 題待加強）`;
+      document.getElementById('mistakeListActions').style.display = 'flex';
+      renderMistakesList(mistakeList);
+    } else if (mode === 'mistake_quiz') {
+      document.getElementById('modeTitle').textContent = `目前模式：錯題針對性重測（共 ${currentQuizQuestions.length} 題，答對將自動移出錯題本）`;
+      document.getElementById('mistakeQuizActions').style.display = 'flex';
+      renderQuizQuestions();
     } else {
       const label = mode === 'theory' ? '理論題' : '實務題';
       document.getElementById('modeTitle').textContent = `目前模式：${label}模擬測驗（共 50 題，每題 2 分）`;
       document.getElementById('quizActions').style.display = 'flex';
-      document.getElementById('studyFilters').style.display = 'none';
       generateQuiz();
     }
+  }
+
+  // 取得目前所有錯題物件
+  function getMistakeQuestions() {
+    return allQuestions
+      .filter(q => Boolean(mistakesMap[getQuestionKey(q)]))
+      .map(q => ({
+        ...q,
+        mistakeCount: mistakesMap[getQuestionKey(q)]?.count || 1
+      }));
   }
 
   // 隨機抽取 50 題並渲染測驗
@@ -415,7 +555,6 @@
     const targetDomain = currentMode === 'theory' ? '理論題' : '實務題';
     const pool = allQuestions.filter(q => q.domain === targetDomain);
     
-    // Fisher-Yates 洗牌演算法
     const shuffled = [...pool];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -427,129 +566,17 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderQuizQuestions() {
-    const container = document.getElementById('questionContainer');
-    if (currentQuizQuestions.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">找不到符合此領域的題目。</div>';
+  // 啟動錯題重測
+  function startMistakeQuiz() {
+    const mistakeList = getMistakeQuestions();
+    if (mistakeList.length === 0) {
+      alert('目前沒有錯題可以重測！');
       return;
     }
-
-    container.innerHTML = currentQuizQuestions.map((q, idx) => `
-      <div class="q-card" id="qcard-${idx}">
-        <div class="q-meta">
-          <span class="badge">第 ${idx + 1} 題 (原題號 #${q.id})</span>
-          <span class="badge">${q.chapter}</span>
-          <span class="badge ${q.domain === '理論題' ? 'theory' : 'practice'}">${q.domain}</span>
-        </div>
-        <div class="q-title">${escapeHTML(q.question)}</div>
-        <div class="options">
-          ${['A', 'B', 'C', 'D'].map(opt => `
-            <label class="option-label" id="opt-${idx}-${opt}">
-              <input type="radio" name="q_${idx}" value="${opt}">
-              <span><strong>(${opt})</strong> ${escapeHTML(q.options[opt])}</span>
-            </label>
-          `).join('')}
-        </div>
-        <div class="explanation" id="exp-${idx}" style="display: none;">
-          <strong>正確答案：${q.answer}</strong><br>
-          解析：${escapeHTML(q.explanation)}
-        </div>
-      </div>
-    `).join('');
-  }
-
-  // 交卷批改
-  function submitQuiz() {
-    if (isSubmitted || currentQuizQuestions.length === 0) return;
-    isSubmitted = true;
-
-    let correctCount = 0;
-    currentQuizQuestions.forEach((q, idx) => {
-      const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-      const userAns = selected ? selected.value : null;
-      const card = document.getElementById(`qcard-${idx}`);
-      const exp = document.getElementById(`exp-${idx}`);
-
-      // 鎖定選項
-      document.querySelectorAll(`input[name="q_${idx}"]`).forEach(inp => inp.disabled = true);
-
-      // 標示正確答案
-      const correctLabel = document.getElementById(`opt-${idx}-${q.answer}`);
-      if (correctLabel) correctLabel.classList.add('ans-correct');
-
-      if (userAns === q.answer) {
-        correctCount++;
-        card.classList.add('correct');
-      } else {
-        card.classList.add('wrong');
-        if (userAns) {
-          const wrongLabel = document.getElementById(`opt-${idx}-${userAns}`);
-          if (wrongLabel) wrongLabel.classList.add('ans-wrong');
-        }
-      }
-      exp.style.display = 'block';
-    });
-
-    const total = currentQuizQuestions.length;
-    const score = Math.round((correctCount / total) * 100);
-    document.getElementById('scoreText').textContent = `測驗得分：${score} 分`;
-    document.getElementById('scoreDetail').textContent = `答對 ${correctCount} 題 / 共 ${total} 題（答錯 ${total - correctCount} 題）`;
-    document.getElementById('scoreBanner').style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // 渲染全題庫學習模式
-  function renderStudyMode() {
-    const chFilter = document.getElementById('filterChapter').value;
-    const domFilter = document.getElementById('filterDomain').value;
-    const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
-
-    const filtered = allQuestions.filter(q => {
-      if (chFilter !== 'ALL' && q.chapter !== chFilter) return false;
-      if (domFilter !== 'ALL' && q.domain !== domFilter) return false;
-      if (keyword) {
-        const text = `${q.id} ${q.question} ${q.options.A} ${q.options.B} ${q.options.C} ${q.options.D} ${q.explanation}`.toLowerCase();
-        if (!text.includes(keyword)) return false;
-      }
-      return true;
-    });
-
-    document.getElementById('modeTitle').textContent = `目前模式：全題庫學習模式（顯示 ${filtered.length} / ${allQuestions.length} 題）`;
-    const container = document.getElementById('questionContainer');
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">沒有符合篩選條件的題目。</div>';
-      return;
+    isSubmitted = false;
+    const shuffled = [...mistakeList];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-
-    container.innerHTML = filtered.map(q => `
-      <div class="q-card">
-        <div class="q-meta">
-          <span class="badge">題號 #${q.id}</span>
-          <span class="badge">${q.chapter}</span>
-          <span class="badge ${q.domain === '理論題' ? 'theory' : 'practice'}">${q.domain}</span>
-        </div>
-        <div class="q-title">${escapeHTML(q.question)}</div>
-        <div class="options">
-          ${['A', 'B', 'C', 'D'].map(opt => `
-            <div class="option-label ${q.answer === opt ? 'ans-correct' : ''}" style="cursor: default;">
-              <span><strong>(${opt})</strong> ${escapeHTML(q.options[opt])}</span>
-            </div>
-          `).join('')}
-        </div>
-        <div class="explanation">
-          <strong>正確答案：${q.answer}</strong><br>
-          解析：${escapeHTML(q.explanation)}
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function escapeHTML(str) {
-    if (!str) return '';
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-</script>
-
-</body>
-</html>
+    currentQuiz
