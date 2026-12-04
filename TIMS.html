@@ -3,221 +3,553 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>行銷學線上模擬測驗與題庫學習系統（899題完整版）</title>
+  <title>行銷學線上模擬測驗與題庫學習系統（雲端資料庫版）</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --secondary: #475569;
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
       --success: #16a34a;
-      --success-bg: #dcfce7;
       --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
-      --border: #e2e8f0;
+      --muted: #64748b;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif; }
-    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.6; }
-    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 1.5rem 1rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    header h1 { margin: 0 0 0.5rem 0; font-size: 1.6rem; }
-    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
-    .container { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
     
-    /* 導覽切換按鈕 */
-    .nav-tabs { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
-    .nav-btn { padding: 0.75rem 1.25rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; background: white; color: var(--secondary); border: 2px solid var(--border); transition: all 0.2s; }
-    .nav-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+    /* 頂部橫幅 */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0 0 0.5rem 0; font-size: 1.75rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+    .container { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    /* 資料庫連線狀態列 */
+    .status-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .status-bar.error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .status-bar.success { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+
+    /* 模式切換按鈕區 */
+    .mode-tabs {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.75rem 1.25rem;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: #f8fafc; }
+    .tab-btn.active {
+      background: var(--primary-light);
+      color: white;
+      border-color: var(--primary-light);
+      box-shadow: 0 2px 4px rgba(59,130,246,0.3);
+    }
 
     /* 控制列 */
-    .controls { background: var(--card); padding: 1rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    .filter-group { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; flex: 1; }
-    select, input[type="text"] { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
-    input[type="text"] { min-width: 220px; flex: 1; }
-    .action-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; background: var(--primary); color: white; transition: 0.2s; }
-    .action-btn:hover { background: var(--primary-hover); }
-    .action-btn.success { background: var(--success); }
+    .control-panel {
+      background: var(--card);
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary-light); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-outline { background: transparent; border: 1px solid #94a3b8; color: var(--text); }
 
-    /* 成績面板 */
-    .score-board { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; border: 2px solid var(--primary); text-align: center; display: none; }
-    .score-num { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0; }
-    .score-detail { color: var(--secondary); font-size: 1rem; }
+    /* 篩選器（學習模式用） */
+    .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    select, input[type="text"] {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* 成績單卡片 */
+    .score-banner {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      display: none;
+    }
+    .score-banner h2 { margin: 0 0 0.5rem 0; color: #b45309; }
 
     /* 題目卡片 */
-    .q-card { background: var(--card); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.85rem; }
-    .badge { padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 600; }
-    .badge-ch { background: #e0e7ff; color: #3730a3; }
-    .badge-type { background: #f1f5f9; color: #334155; }
-    .q-title { font-size: 1.08rem; font-weight: 600; margin-bottom: 1rem; }
-    
-    /* 選項 */
-    .options { display: flex; flex-direction: column; gap: 0.5rem; }
-    .option-label { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.9rem; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.15s; }
-    .option-label:hover { background: #f1f5f9; }
-    .option-label input { margin-top: 0.3rem; }
-    
-    /* 批改與學習狀態 */
-    .option-label.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; font-weight: 600; }
-    .option-label.wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
-    .explanation { margin-top: 1rem; padding: 0.85rem 1rem; background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 4px; font-size: 0.92rem; color: #334155; display: none; }
-    .explanation.show { display: block; }
-    .ans-tag { font-weight: 700; color: var(--success); margin-right: 0.5rem; }
+    .q-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border-left: 5px solid transparent;
+    }
+    .q-card.correct { border-left-color: var(--success); }
+    .q-card.wrong { border-left-color: var(--danger); }
 
-    /* 載入資料區 */
-    #csv-loader { background: #fffbeb; border: 1px solid #fcd34d; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
-    textarea { width: 100%; height: 100px; margin-top: 0.5rem; padding: 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem; }
+    .q-meta {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .badge {
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge.theory { background: #dbeafe; color: #1e40af; }
+    .badge.practice { background: #fef3c7; color: #92400e; }
+
+    .q-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; }
+
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .option-label:hover { background: #f8fafc; }
+    .option-label input { margin-top: 0.25rem; }
+    
+    /* 批改與學習模式的選項高亮 */
+    .option-label.ans-correct { background: #dcfce7; border-color: #22c55e; font-weight: 600; color: #14532d; }
+    .option-label.ans-wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+
+    .explanation {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: #f8fafc;
+      border-left: 4px solid #64748b;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .explanation strong { color: #0f172a; }
+
+    .loading-spinner { text-align: center; padding: 3rem; color: var(--muted); font-size: 1.1rem; }
   </style>
 </head>
 <body>
 
 <header>
   <h1>行銷學線上模擬測驗與題庫學習系統</h1>
-  <p>支援「理論題 50 題測驗」、「實務題 50 題測驗」及「全題庫 899 題正確答案解析學習」</p>
+  <p>雲端題庫即時同步 ｜ 支援「理論題 50 題測驗」、「實務題 50 題測驗」及「全題庫學習模式」</p>
 </header>
 
 <div class="container">
-  <!-- 初始資料匯入提示（貼入CSV即可自動解析全部899題） -->
-  <div id="csv-loader">
-    <strong>📌 題庫載入區：</strong>請將您提供的 CSV 題庫內容（從 <code>題號,章節...</code> 到第 899 題）貼入下方框內並點擊「載入題庫」，系統即會自動啟用全部 899 題！（資料會自動儲存在瀏覽器中，下次開啟免重貼）
-    <textarea id="raw-csv" placeholder="請在此貼上完整的 CSV 題庫內容..."></textarea>
-    <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
-      <button class="action-btn" onclick="importCSV()">載入題庫</button>
-      <span id="load-status" style="align-self: center; font-size: 0.9rem; color: #16a34a; font-weight: 600;"></span>
-    </div>
+  <!-- 雲端資料庫狀態列 -->
+  <div id="dbStatusBar" class="status-bar">
+    <span id="dbStatusText">⏳ 正在從 Google Sheets 載入最新題庫...</span>
+    <button class="btn btn-outline" style="padding: 0.3rem 0.75rem; font-size: 0.85rem;" onclick="fetchDatabase(true)">🔄 強制重新同步</button>
   </div>
 
   <!-- 模式切換 -->
-  <div class="nav-tabs">
-    <button class="nav-btn active" onclick="switchMode('theory', this)">📝 理論題測驗 (隨機50題)</button>
-    <button class="nav-btn" onclick="switchMode('practical', this)">💼 實務題測驗 (隨機50題)</button>
-    <button class="nav-btn" onclick="switchMode('study', this)">📚 全部題目學習模式 (含答案解析)</button>
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tab-theory" onclick="switchMode('theory')">📘 理論題測驗 (隨機50題)</button>
+    <button class="tab-btn" id="tab-practice" onclick="switchMode('practice')">💼 實務題測驗 (隨機50題)</button>
+    <button class="tab-btn" id="tab-study" onclick="switchMode('study')">📚 全部題目學習模式 (含答案解析)</button>
   </div>
 
-  <!-- 測驗控制列 -->
-  <div class="controls" id="quiz-controls">
-    <div>
-      <strong id="quiz-mode-title">目前模式：理論題模擬測驗（共 50 題，每題 2 分）</strong>
+  <!-- 測驗操作與學習篩選控制列 -->
+  <div class="control-panel" id="controlPanel">
+    <div id="modeTitle" style="font-weight: 600;">目前模式：理論題模擬測驗（共 50 題，每題 2 分）</div>
+    <div id="quizActions" style="display: flex; gap: 0.5rem;">
+      <button class="btn btn-primary" onclick="generateQuiz()">🔄 重新抽題</button>
+      <button class="btn btn-success" onclick="submitQuiz()">✅ 交卷並查看解析</button>
     </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <button class="action-btn" onclick="generateQuiz()">🔄 重新抽題</button>
-      <button class="action-btn success" onclick="submitQuiz()">✅ 交卷並查看解析</button>
-    </div>
-  </div>
-
-  <!-- 學習模式篩選列 -->
-  <div class="controls" id="study-controls" style="display: none;">
-    <div class="filter-group">
-      <select id="filter-ch" onchange="renderStudyList()">
-        <option value="ALL">所有章節 (CH1~CH10)</option>
-        <option value="CH1">CH1</option><option value="CH2">CH2</option>
-        <option value="CH3">CH3</option><option value="CH4">CH4</option>
-        <option value="CH5">CH5</option><option value="CH6">CH6</option>
-        <option value="CH7">CH7</option><option value="CH8">CH8</option>
-        <option value="CH9">CH9</option><option value="CH10">CH10</option>
+    <div id="studyFilters" class="filter-bar" style="display: none;">
+      <select id="filterChapter" onchange="renderStudyMode()">
+        <option value="ALL">所有章節</option>
       </select>
-      <select id="filter-type" onchange="renderStudyList()">
-        <option value="ALL">所有題型 (理論+實務)</option>
-        <option value="理論題">僅看理論題</option>
-        <option value="實務題">僅看實務題</option>
+      <select id="filterDomain" onchange="renderStudyMode()">
+        <option value="ALL">所有領域</option>
+        <option value="理論題">理論題</option>
+        <option value="實務題">實務題</option>
       </select>
-      <input type="text" id="search-keyword" placeholder="🔍 搜尋題目或解析關鍵字..." oninput="renderStudyList()">
+      <input type="text" id="searchKeyword" placeholder="搜尋題目或解析關鍵字..." oninput="renderStudyMode()">
     </div>
-    <div id="study-count" style="font-size: 0.9rem; color: var(--secondary); font-weight: 600;"></div>
   </div>
 
-  <!-- 成績顯示區 -->
-  <div class="score-board" id="score-board">
-    <div>測驗完成！您的總得分為</div>
-    <div class="score-num" id="score-val">0 分</div>
-    <div class="score-detail" id="score-detail">答對 0 / 50 題</div>
+  <!-- 測驗結果分數橫幅 -->
+  <div id="scoreBanner" class="score-banner">
+    <h2 id="scoreText">測驗得分：0 分</h2>
+    <p id="scoreDetail" style="margin: 0;">答對 0 題 / 共 50 題</p>
   </div>
 
   <!-- 題目渲染區 -->
-  <div id="question-container"></div>
+  <div id="questionContainer">
+    <div class="loading-spinner">題庫載入中，請稍候...</div>
+  </div>
 </div>
 
 <script>
+  // =====================================================================
+  // 【設定區】請將 Google Sheets「發佈到網路」產生的 CSV 網址貼在下方引號內
+  // =====================================================================
+  const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS0jySWJswosM2IUvZA1ckl227gIFxjcJ2F-kqTz86CHl7Cz41d1rF7WKJbea2uKRfO7kyxpNK2n-tK/pubhtml";
+
+  const CACHE_KEY = "tims_marketing_db_cache_v1";
   let allQuestions = [];
-  let currentMode = 'theory'; // 'theory' | 'practical' | 'study'
-  let currentQuiz = [];
+  let currentMode = 'theory'; // 'theory' | 'practice' | 'study'
+  let currentQuizQuestions = [];
   let isSubmitted = false;
 
-  // CSV 解析器（支援引號內逗號）
-  function parseCSV(text) {
-    const lines = text.split(/\r?\n/);
-    const result = [];
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) continue;
-      const cols = [];
-      let cur = '', inQuotes = false;
-      for (let j = 0; j < line.length; j++) {
-        const ch = line[j];
-        if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          cols.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
-        }
-      }
-      cols.push(cur.trim());
-      if (/^\d+$/.test(cols[0]) && cols.length >= 10) {
-        result.push({
-          id: cols[0],
-          ch: cols[1],
-          type: cols[2],
-          q: cols[3],
-          A: cols[4],
-          B: cols[5],
-          C: cols[6],
-          D: cols[7],
-          ans: cols[8].toUpperCase(),
-          exp: cols[9]
-        });
-      }
-    }
-    return result;
-  }
+  // 頁面載入時自動連線 Google Sheets
+  window.addEventListener('DOMContentLoaded', () => {
+    fetchDatabase(false);
+  });
 
-  function importCSV() {
-    const raw = document.getElementById('raw-csv').value;
-    const parsed = parseCSV(raw);
-    if (parsed.length === 0) {
-      alert('無法解析題目，請確認是否完整複製了 CSV 內容（包含題號、章節、題目等欄位）。');
+  // 抓取並解析 Google Sheets CSV
+  async function fetchDatabase(forceRefresh = false) {
+    const statusBar = document.getElementById('dbStatusBar');
+    const statusText = document.getElementById('dbStatusText');
+
+    if (!GOOGLE_SHEET_CSV_URL || GOOGLE_SHEET_CSV_URL.includes("請在這裡貼上")) {
+      statusBar.className = "status-bar error";
+      statusText.innerHTML = "⚠️ 尚未設定 Google Sheets CSV 網址！請在程式碼中的 <code>GOOGLE_SHEET_CSV_URL</code> 填入發佈網址。";
+      document.getElementById('questionContainer').innerHTML = "";
       return;
     }
-    allQuestions = parsed;
-    localStorage.setItem('mkt_quiz_db', JSON.stringify(allQuestions));
-    document.getElementById('load-status').textContent = `✅ 成功載入 ${allQuestions.length} 題！`;
-    document.getElementById('csv-loader').style.display = 'none';
-    initCurrentView();
+
+    statusBar.className = "status-bar";
+    statusText.textContent = "⏳ 正在與 Google Sheets 雲端資料庫同步...";
+
+    try {
+      // 加上時間戳記避免瀏覽器快取舊資料
+      const fetchUrl = forceRefresh 
+        ? `${GOOGLE_SHEET_CSV_URL}${GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?'}t=${Date.now()}`
+        : GOOGLE_SHEET_CSV_URL;
+
+      const response = await fetch(fetchUrl);
+      if (!response.ok) throw new Error(`HTTP 錯誤 (${response.status})`);
+      
+      const csvText = await response.text();
+      const parsed = parseCSV(csvText);
+
+      if (parsed.length === 0) throw new Error("解析不到任何題目，請確認試算表格式與欄位標題。");
+
+      allQuestions = parsed;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(allQuestions));
+
+      statusBar.className = "status-bar success";
+      statusText.textContent = `✅ 已連線雲端題庫（共載入 ${allQuestions.length} 題）`;
+      
+      initChapterFilter();
+      switchMode(currentMode);
+
+    } catch (err) {
+      console.error("Google Sheets 讀取失敗:", err);
+      // 若網路失敗，嘗試讀取本機快取
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        allQuestions = JSON.parse(cached);
+        statusBar.className = "status-bar error";
+        statusText.textContent = `⚠️ 雲端連線異常，已自動切換為本機離線快取題庫（共 ${allQuestions.length} 題）`;
+        initChapterFilter();
+        switchMode(currentMode);
+      } else {
+        statusBar.className = "status-bar error";
+        statusText.textContent = `❌ 題庫載入失敗：${err.message}（請確認試算表已設為「發佈到網路 > CSV」）`;
+        document.getElementById('questionContainer').innerHTML = "";
+      }
+    }
   }
 
-  // 頁面啟動時檢查是否已有快取題庫
-  window.onload = function() {
-    const saved = localStorage.getItem('mkt_quiz_db');
-    if (saved) {
-      allQuestions = JSON.parse(saved);
-      document.getElementById('csv-loader').style.display = 'none';
-      initCurrentView();
-    }
-  };
+  // 完整的 RFC 4180 CSV 解析器（可正確處理題目或解析內含逗號、換行與雙引號）
+  function parseCSV(text) {
+    const rows = [];
+    let currentRow = [];
+    let currentVal = '';
+    let inQuotes = false;
 
-  function switchMode(mode, btn) {
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const nextChar = text[i + 1];
+
+      if (inQuotes) {
+        if (char === '"' && nextChar === '"') {
+          currentVal += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = false;
+        } else {
+          currentVal += char;
+        }
+      } else {
+        if (char === '"') {
+          inQuotes = true;
+        } else if (char === ',') {
+          currentRow.push(currentVal.trim());
+          currentVal = '';
+        } else if (char === '\r' && nextChar === '\n') {
+          currentRow.push(currentVal.trim());
+          rows.push(currentRow);
+          currentRow = [];
+          currentVal = '';
+          i++;
+        } else if (char === '\n' || char === '\r') {
+          currentRow.push(currentVal.trim());
+          rows.push(currentRow);
+          currentRow = [];
+          currentVal = '';
+        } else {
+          currentVal += char;
+        }
+      }
+    }
+    if (currentVal || currentRow.length > 0) {
+      currentRow.push(currentVal.trim());
+      rows.push(currentRow);
+    }
+
+    // 跳過標題列，轉換為物件陣列
+    const questions = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.length < 9 || !r[3]) continue; // 忽略空行
+      questions.push({
+        id: r[0],
+        chapter: r[1],
+        domain: r[2],
+        question: r[3],
+        options: { A: r[4], B: r[5], C: r[6], D: r[7] },
+        answer: r[8].toUpperCase().trim(),
+        explanation: r[9] || '無詳細解析'
+      });
+    }
+    return questions;
+  }
+
+  // 初始化章節下拉選單
+  function initChapterFilter() {
+    const select = document.getElementById('filterChapter');
+    const chapters = [...new Set(allQuestions.map(q => q.chapter))].filter(Boolean);
+    select.innerHTML = '<option value="ALL">所有章節</option>' +
+      chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+  }
+
+  // 切換學習/測驗模式
+  function switchMode(mode) {
     currentMode = mode;
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('score-board').style.display = 'none';
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${mode}`).classList.add('active');
+    document.getElementById('scoreBanner').style.display = 'none';
 
     if (mode === 'study') {
-      document.getElementById('quiz-controls').style.display = 'none';
-      document.getElementById('study-controls').style.display = 'flex';
-      renderStudyList();
+      document.getElementById('modeTitle').textContent = `目前模式：全題庫學習模式（共 ${allQuestions.length} 題）`;
+      document.getElementById('quizActions').style.display = 'none';
+      document.getElementById('studyFilters').style.display = 'flex';
+      renderStudyMode();
     } else {
-      document.getElementById('quiz-controls').style.display = 'flex';
-      document.getElementById('study-controls').style.display = 'none';
+      const label = mode === 'theory' ? '理論題' : '實務題';
+      document.getElementById('modeTitle').textContent = `目前模式：${label}模擬測驗（共 50 題，每題 2 分）`;
+      document.getElementById('quizActions').style.display = 'flex';
+      document.getElementById('studyFilters').style.display = 'none';
+      generateQuiz();
+    }
+  }
+
+  // 隨機抽取 50 題並渲染測驗
+  function generateQuiz() {
+    if (allQuestions.length === 0) return;
+    isSubmitted = false;
+    document.getElementById('scoreBanner').style.display = 'none';
+
+    const targetDomain = currentMode === 'theory' ? '理論題' : '實務題';
+    const pool = allQuestions.filter(q => q.domain === targetDomain);
+    
+    // Fisher-Yates 洗牌演算法
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    currentQuizQuestions = shuffled.slice(0, 50);
+    renderQuizQuestions();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderQuizQuestions() {
+    const container = document.getElementById('questionContainer');
+    if (currentQuizQuestions.length === 0) {
+      container.innerHTML = '<div class="loading-spinner">找不到符合此領域的題目。</div>';
+      return;
+    }
+
+    container.innerHTML = currentQuizQuestions.map((q, idx) => `
+      <div class="q-card" id="qcard-${idx}">
+        <div class="q-meta">
+          <span class="badge">第 ${idx + 1} 題 (原題號 #${q.id})</span>
+          <span class="badge">${q.chapter}</span>
+          <span class="badge ${q.domain === '理論題' ? 'theory' : 'practice'}">${q.domain}</span>
+        </div>
+        <div class="q-title">${escapeHTML(q.question)}</div>
+        <div class="options">
+          ${['A', 'B', 'C', 'D'].map(opt => `
+            <label class="option-label" id="opt-${idx}-${opt}">
+              <input type="radio" name="q_${idx}" value="${opt}">
+              <span><strong>(${opt})</strong> ${escapeHTML(q.options[opt])}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="explanation" id="exp-${idx}" style="display: none;">
+          <strong>正確答案：${q.answer}</strong><br>
+          解析：${escapeHTML(q.explanation)}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 交卷批改
+  function submitQuiz() {
+    if (isSubmitted || currentQuizQuestions.length === 0) return;
+    isSubmitted = true;
+
+    let correctCount = 0;
+    currentQuizQuestions.forEach((q, idx) => {
+      const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+      const userAns = selected ? selected.value : null;
+      const card = document.getElementById(`qcard-${idx}`);
+      const exp = document.getElementById(`exp-${idx}`);
+
+      // 鎖定選項
+      document.querySelectorAll(`input[name="q_${idx}"]`).forEach(inp => inp.disabled = true);
+
+      // 標示正確答案
+      const correctLabel = document.getElementById(`opt-${idx}-${q.answer}`);
+      if (correctLabel) correctLabel.classList.add('ans-correct');
+
+      if (userAns === q.answer) {
+        correctCount++;
+        card.classList.add('correct');
+      } else {
+        card.classList.add('wrong');
+        if (userAns) {
+          const wrongLabel = document.getElementById(`opt-${idx}-${userAns}`);
+          if (wrongLabel) wrongLabel.classList.add('ans-wrong');
+        }
+      }
+      exp.style.display = 'block';
+    });
+
+    const total = currentQuizQuestions.length;
+    const score = Math.round((correctCount / total) * 100);
+    document.getElementById('scoreText').textContent = `測驗得分：${score} 分`;
+    document.getElementById('scoreDetail').textContent = `答對 ${correctCount} 題 / 共 ${total} 題（答錯 ${total - correctCount} 題）`;
+    document.getElementById('scoreBanner').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 渲染全題庫學習模式
+  function renderStudyMode() {
+    const chFilter = document.getElementById('filterChapter').value;
+    const domFilter = document.getElementById('filterDomain').value;
+    const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+
+    const filtered = allQuestions.filter(q => {
+      if (chFilter !== 'ALL' && q.chapter !== chFilter) return false;
+      if (domFilter !== 'ALL' && q.domain !== domFilter) return false;
+      if (keyword) {
+        const text = `${q.id} ${q.question} ${q.options.A} ${q.options.B} ${q.options.C} ${q.options.D} ${q.explanation}`.toLowerCase();
+        if (!text.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('modeTitle').textContent = `目前模式：全題庫學習模式（顯示 ${filtered.length} / ${allQuestions.length} 題）`;
+    const container = document.getElementById('questionContainer');
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="loading-spinner">沒有符合篩選條件的題目。</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(q => `
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="badge">題號 #${q.id}</span>
+          <span class="badge">${q.chapter}</span>
+          <span class="badge ${q.domain === '理論題' ? 'theory' : 'practice'}">${q.domain}</span>
+        </div>
+        <div class="q-title">${escapeHTML(q.question)}</div>
+        <div class="options">
+          ${['A', 'B', 'C', 'D'].map(opt => `
+            <div class="option-label ${q.answer === opt ? 'ans-correct' : ''}" style="cursor: default;">
+              <span><strong>(${opt})</strong> ${escapeHTML(q.options[opt])}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="explanation">
+          <strong>正確答案：${q.answer}</strong><br>
+          解析：${escapeHTML(q.explanation)}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHTML(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+
+</body>
+</html>
