@@ -238,12 +238,10 @@
 
     <div id="quizActions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
       <button class="btn btn-primary" onclick="generateQuiz()">🔄 重新抽題</button>
-      <button class="btn btn-success" onclick="submitQuiz()">✅ 交卷並查看解析</button>
     </div>
 
     <div id="mistakeQuizActions" style="display: none; gap: 0.5rem; flex-wrap: wrap;">
       <button class="btn btn-outline" onclick="switchMode('mistakes')">↩️ 返回錯題清單</button>
-      <button class="btn btn-success" onclick="submitQuiz()">✅ 交卷並更新錯題本</button>
     </div>
 
     <div id="mistakeListActions" style="display: none; gap: 0.5rem; flex-wrap: wrap;">
@@ -271,6 +269,14 @@
 
   <div id="questionContainer">
     <div class="loading-spinner">題庫載入中，請稍候...</div>
+  </div>
+
+  <!-- 交卷按鈕移至所有題目最下方 -->
+  <div id="bottomQuizActions" style="display: none; justify-content: center; margin: 1.5rem 0 2.5rem;">
+    <button class="btn btn-success" style="min-width: 220px; padding: 0.85rem 1.5rem; font-size: 1rem;" onclick="submitQuiz()">✅ 交卷並查看解析</button>
+  </div>
+  <div id="bottomMistakeQuizActions" style="display: none; justify-content: center; margin: 1.5rem 0 2.5rem;">
+    <button class="btn btn-success" style="min-width: 220px; padding: 0.85rem 1.5rem; font-size: 1rem;" onclick="submitQuiz()">✅ 交卷並更新錯題本</button>
   </div>
 </div>
 
@@ -419,6 +425,8 @@
     document.getElementById('mistakeQuizActions').style.display = 'none';
     document.getElementById('mistakeListActions').style.display = 'none';
     document.getElementById('studyFilters').style.display = 'none';
+    document.getElementById('bottomQuizActions').style.display = 'none';
+    document.getElementById('bottomMistakeQuizActions').style.display = 'none';
   }
 
   function switchMode(mode) {
@@ -443,11 +451,13 @@
     } else if (mode === 'mistake_quiz') {
       document.getElementById('modeTitle').textContent = `目前模式：錯題針對性重測（共 ${currentQuizQuestions.length} 題，答對將自動移出錯題本）`;
       document.getElementById('mistakeQuizActions').style.display = 'flex';
+      document.getElementById('bottomMistakeQuizActions').style.display = 'flex';
       renderQuizQuestions();
     } else {
       const label = mode === 'theory' ? '理論題' : '實務題';
       document.getElementById('modeTitle').textContent = `目前模式：${label}模擬測驗（共 50 題，每題 2 分）`;
       document.getElementById('quizActions').style.display = 'flex';
+      document.getElementById('bottomQuizActions').style.display = 'flex';
       generateQuiz();
     }
   }
