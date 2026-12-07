@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSCRMA 流通服務與顧客關係管理分析師 精選題庫學習系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- 品牌標題 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">DSCRMA 認證精選題庫</h1>
+                            <p class="text-xs text-slate-500">流通服務與顧客關係管理分析師 (共200題)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 三大模式切換按鈕 -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl self-stretch md:self-auto" role="tablist">
+                    <button onclick="switchTab('study')" id="tab-study" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>講義瀏覽</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                        <span>線上測驗</span>
+                    </button>
+                    <button onclick="switchTab('wrong')" id="tab-wrong" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 relative">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        <span>錯題複習</span>
+                        <span id="nav-wrong-badge" class="hidden ml-1 bg-rose-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 學習統計儀表板 -->
+    <section class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 text-white py-4 shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15 flex items-center gap-3">
+                    <div class="bg-indigo-500/30 p-2 rounded-lg">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-200"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-indigo-200">已練習題數</p>
+                        <p class="text-lg sm:text-xl font-bold"><span id="stat-practiced">0</span> <span class="text-xs font-normal text-indigo-300">/ 200</span></p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15 flex items-center gap-3">
+                    <div class="bg-emerald-500/30 p-2 rounded-lg">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-indigo-200">平均正確率</p>
+                        <p class="text-lg sm:text-xl font-bold" id="stat-accuracy">--%</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15 flex items-center gap-3 cursor-pointer hover:bg-white/15 transition" onclick="switchTab('wrong')">
+                    <div class="bg-rose-500/30 p-2 rounded-lg">
+                        <i data-lucide="x-circle" class="w-5 h-5 text-rose-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-indigo-200">目前錯題數</p>
+                        <p class="text-lg sm:text-xl font-bold text-rose-200" id="stat-wrong">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15 flex items-center gap-3 cursor-pointer hover:bg-white/15 transition" onclick="filterByFavorites()">
+                    <div class="bg-amber-500/30 p-2 rounded-lg">
+                        <i data-lucide="star" class="w-5 h-5 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-indigo-200">重點收藏數</p>
+                        <p class="text-lg sm:text-xl font-bold text-amber-200" id="stat-favorites">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==========================================
+             1. 講義瀏覽模式 (Study Mode)
+             ========================================== -->
+        <div id="view-study" class="fade-in space-y-6">
+            <!-- 搜尋與篩選控制列 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col lg:flex-row gap-4 justify-between">
+                    <!-- 關鍵字搜尋 -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="study-search" oninput="renderStudyList()" placeholder="搜尋題號、題目關鍵字、選項或詳解內容..." 
+                            class="w-full pl-11 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- 答案遮蔽開關 -->
+                    <div class="flex items-center justify-between sm:justify-end gap-3 bg-indigo-50/70 px-4 py-2 rounded-xl border border-indigo-100">
+                        <span class="text-sm font-medium text-indigo-950 flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-4 h-4 text-indigo-600"></i>
+                            顯示答案與詳解
+                        </span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-answers" checked onchange="toggleAllAnswers()" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 篩選標籤與題號區間 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">篩選：</span>
+                        <button onclick="setStudyFilter('all')" id="filter-all" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white transition">全部題目 (200)</button>
+                        <button onclick="setStudyFilter('explained')" id="filter-explained" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">附有詳解</button>
+                        <button onclick="setStudyFilter('favorite')" id="filter-favorite" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
+                            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i> 重點收藏
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-semibold text-slate-500 mr-1">區間：</span>
+                        <button onclick="setStudyRange(0, 200)" id="range-0" class="range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-100 text-indigo-700">全部</button>
+                        <button onclick="setStudyRange(1, 50)" id="range-1" class="range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">1-50</button>
+                        <button onclick="setStudyRange(51, 100)" id="range-51" class="range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">51-100</button>
+                        <button onclick="setStudyRange(101, 150)" id="range-101" class="range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">101-150</button>
+                        <button onclick="setStudyRange(151, 200)" id="range-151" class="range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">151-200</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 搜尋結果統計 -->
+            <div class="flex items-center justify-between text-sm text-slate-600 px-1">
+                <p>目前顯示 <span id="study-count" class="font-bold text-indigo-600">200</span> 題</p>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 hover:text-indigo-800 text-xs font-medium flex items-center gap-1">
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i> 回到頂部
+                </button>
+            </div>
+
+            <!-- 講義題目列表容器 -->
+            <div id="study-list" class="space-y-4">
+                <!-- 由 JS 動態生成 -->
+            </div>
+        </div>
+
+        <!-- ==========================================
+             2. 線上模擬測驗模式 (Quiz Mode)
+             ========================================== -->
+        <div id="view-quiz" class="hidden fade-in">
+            <!-- 2A. 測驗設定面板 -->
+            <div id="quiz-setup" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-2 pb-4 border-b border-slate-100">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">線上模擬測驗設定</h2>
+                    <p class="text-sm text-slate-500">自訂出題範圍與作答模式，檢驗學習成效</p>
+                </div>
+
+                <!-- 測驗題數選擇 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">1. 選擇測驗題數與範圍</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="selectQuizCount(10)" class="quiz-count-btn active border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold py-2.5 px-3 rounded-xl text-sm transition" data-count="10">10 題 (快速練習)</button>
+                        <button type="button" onclick="selectQuizCount(20)" class="quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="20">20 題 (小試身手)</button>
+                        <button type="button" onclick="selectQuizCount(50)" class="quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="50">50 題 (標準模擬)</button>
+                        <button type="button" onclick="selectQuizCount(100)" class="quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="100">100 題 (強化挑戰)</button>
+                        <button type="button" onclick="selectQuizCount(200)" class="quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="200">全部 200 題</button>
+                        <button type="button" onclick="selectQuizCount('custom')" class="quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="custom">指定題號區間</button>
+                    </div>
+
+                    <!-- 自訂區間輸入框 -->
+                    <div id="custom-range-box" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap items-center gap-3">
+                        <span class="text-sm text-slate-600">從第</span>
+                        <input type="number" id="quiz-range-start" min="1" max="200" value="1" class="w-20 px-3 py-1.5 border border-slate-300 rounded-lg text-center font-semibold text-sm">
+                        <span class="text-sm text-slate-600">題 到 第</span>
+                        <input type="number" id="quiz-range-end" min="1" max="200" value="50" class="w-20 px-3 py-1.5 border border-slate-300 rounded-lg text-center font-semibold text-sm">
+                        <span class="text-sm text-slate-600">題 (共 <span id="custom-range-total" class="font-bold text-indigo-600">50</span> 題)</span>
+                    </div>
+                </div>
+
+                <!-- 出題順序 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">2. 出題順序</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 p-3.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                            <input type="radio" name="quiz-order" value="random" checked class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">隨機抽題</p>
+                                <p class="text-xs text-slate-500">打亂題目順序測試實力</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                            <input type="radio" name="quiz-order" value="sequential" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">依題號順序</p>
+                                <p class="text-xs text-slate-500">循序漸進練習題庫</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 作答回饋模式 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">3. 作答回饋模式</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 p-3.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                            <input type="radio" name="quiz-feedback" value="instant" checked class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">即時對答案模式</p>
+                                <p class="text-xs text-slate-500">點選選項後立即顯示對錯與詳解</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                            <input type="radio" name="quiz-feedback" value="exam" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">模擬考模式 (交卷批改)</p>
+                                <p class="text-xs text-slate-500">全部作答完畢交卷後統一計算成績</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="startQuiz()" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <span>開始測驗</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2B. 測驗進行中介面 -->
+            <div id="quiz-active" class="hidden space-y-5">
+                <!-- 測驗頂部狀態列 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-mode-badge" class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg">模擬測驗</span>
+                        <span class="text-sm font-semibold text-slate-700">
+                            第 <span id="quiz-current-idx" class="text-indigo-600 text-lg font-bold">1</span> / <span id="quiz-total-idx">10</span> 題
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1.5 text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg text-sm font-mono font-semibold">
+                            <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+                            <span id="quiz-timer">00:00</span>
+                        </div>
+                        <button onclick="confirmSubmitQuiz()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-sm transition">
+                            交卷結算
+                        </button>
+                    </div>
+
+                    <!-- 進度條 -->
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- 測驗主體區塊：左側題目卡片 + 右側答題卡導覽 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- 題目作答區 -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">原題庫第 <span id="q-orig-id">1</span> 題</span>
+                                    <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed pt-1">
+                                        題目載入中...
+                                    </h3>
+                                </div>
+                                <button id="quiz-fav-btn" onclick="toggleCurrentQuizFavorite()" class="p-2 rounded-xl border border-slate-200 hover:bg-amber-50 text-slate-400 transition shrink-0" title="加入重點收藏">
+                                    <i data-lucide="star" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <!-- 選項按鈕群組 -->
+                            <div id="q-options" class="space-y-3">
+                                <!-- 動態生成選項 -->
+                            </div>
+
+                            <!-- 即時回饋詳解區 -->
+                            <div id="q-instant-feedback" class="hidden p-4 rounded-xl border bg-slate-50 space-y-2 fade-in">
+                                <div id="q-feedback-header" class="flex items-center gap-2 font-bold text-base"></div>
+                                <p id="q-feedback-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- 上一題 / 下一題控制按鈕 -->
+                        <div class="flex items-center justify-between gap-3">
+                            <button id="btn-prev-q" onclick="prevQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                <span>上一題</span>
+                            </button>
+                            <span class="hidden sm:inline text-xs text-slate-400">快捷鍵：1-4 選答案，← → 切換題目</span>
+                            <button id="btn-next-q" onclick="nextQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">
+                                <span>下一題</span>
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 題號快速跳轉導覽格 -->
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                <i data-lucide="grid" class="w-4 h-4 text-indigo-600"></i>
+                                答題卡導覽
+                            </h4>
+                            <span class="text-xs text-slate-500">已答 <span id="answered-count" class="font-bold text-indigo-600">0</span> 題</span>
+                        </div>
+                        <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-80 overflow-y-auto p-1">
+                            <!-- 動態生成題號按鈕 -->
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span> 目前題目</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-200 inline-block"></span> 未作答</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> 已作答/答對</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2C. 交卷結算成績單 -->
+            <div id="quiz-result" class="hidden space-y-6 fade-in">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center space-y-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 text-indigo-600">
+                        <i data-lucide="trophy" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">測驗完成！成績結算</h2>
+                        <p class="text-sm text-slate-500 mt-1">所有答錯的題目已自動收錄至「錯題複習中心」</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                            <p class="text-xs text-indigo-600 font-semibold">總得分</p>
+                            <p class="text-3xl font-extrabold text-indigo-700 mt-1"><span id="res-score">0</span> <span class="text-sm font-normal">分</span></p>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                            <p class="text-xs text-emerald-600 font-semibold">答對題數</p>
+                            <p class="text-3xl font-extrabold text-emerald-700 mt-1"><span id="res-correct">0</span> <span class="text-sm font-normal">/ <span id="res-total">0</span></span></p>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                            <p class="text-xs text-rose-600 font-semibold">答錯題數</p>
+                            <p class="text-3xl font-extrabold text-rose-700 mt-1" id="res-wrong">0</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <p class="text-xs text-slate-500 font-semibold">測驗耗時</p>
+                            <p class="text-2xl font-bold text-slate-800 mt-1.5 font-mono" id="res-time">00:00</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="resetQuizToSetup()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>再次測驗</span>
+                        </button>
+                        <button onclick="switchTab('wrong')" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
+                            <i data-lucide="book-x" class="w-4 h-4"></i>
+                            <span>前往錯題複習</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 本次測驗題目檢討清單 -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-900">本次作答詳解檢討</h3>
+                        <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="res-only-wrong" onchange="renderQuizReviewList()" class="rounded text-indigo-600">
+                            <span>僅顯示答錯題目</span>
+                        </label>
+                    </div>
+                    <div id="quiz-review-list" class="space-y-4">
+                        <!-- 動態生成檢討卡片 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             3. 錯題複習中心 (Wrong Questions Center)
+             ========================================== -->
+        <div id="view-wrong" class="hidden fade-in space-y-6">
+            <!-- 錯題中心標頭與操作列 -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-rose-500"></i>
+                        錯題複習中心
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">針對測驗中答錯的弱點題目反覆練習，考前衝刺必備</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btn-retry-wrong" onclick="startWrongQuestionsQuiz()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i>
+                        <span>錯題重測 (<span id="wrong-retry-count">0</span>題)</span>
+                    </button>
+                    <button id="btn-clear-wrong" onclick="showClearWrongModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-2 text-sm">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>清空錯題本</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 錯題列表或空狀態 -->
+            <div id="wrong-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-4">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="check-check" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">太棒了！目前沒有錯題紀錄</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">您在測驗中答錯的題目會自動收錄於此。快去「線上測驗」挑戰一下自己的實力吧！</p>
+                <button onclick="switchTab('quiz')" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">
+                    前往線上測驗
+                </button>
+            </div>
+
+            <div id="wrong-list" class="space-y-4">
+                <!-- 動態生成錯題卡片 -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 自訂確認對話框 Modal (取代原生 confirm/alert) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+            <div class="flex items-center gap-3 text-slate-900">
+                <div id="modal-icon-bg" class="p-2.5 rounded-xl bg-amber-100 text-amber-600">
+                    <i data-lucide="help-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold">確認操作</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed">確定要執行此操作嗎？</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition">取消</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            DSCRMA 流通服務與顧客關係管理分析師 精選題庫 (完整收錄 200 題) • 學習進度自動儲存於本機瀏覽器
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         完整 200 題資料庫與互動邏輯腳本
+         ========================================== -->
+    <script>
+        // 完整收錄 PDF 中的 200 題題庫資料 (strictly preserved from PDF)
+        const QUESTION_BANK = [
+            { id: 1, q: "一般衡量顧客終身價值(LTV)的四大變數中所謂顧客荷包佔有率,所指的是什麼?", options: ["顧客購買某品牌產品的比率", "本期在本公司購買產品下一期則轉向其他公司購買的顧客比率。", "經過一些行銷活動而找尋到的新顧客比率或指本期新增加的顧客。", "下一期繼續向本公司購買的顧客比率"], ans: 0, exp: "" },
+            { id: 2, q: "用來衡量經營當局的經營績效,測度總資產的獲利能力之指標為?", options: ["淨利額達成率", "投資報酬率", "毛利率", "加值率"], ans: 1, exp: "投資報酬率=(稅後淨利/平均總資產總額)×100%" },
+            { id: 3, q: "有關 CRM 顧客關係管理一對一行銷,下列敘述何者為錯誤的?", options: ["將一種產品賣給大多數人", "講求個人佔有率、重點在個人", "找到正確客戶,創造更大利潤", "提升現有顧客滿意度"], ans: 0, exp: "答案(A)將眾多產品賣給同一個人" },
+            { id: 4, q: "「業態」是以什麼作為區別?", options: ["營業型態", "營業種類", "銷售的產品", "營業時間"], ans: 0, exp: "較佳的答案為營業型態,營業時間,營業種類,銷售產品均可作為型態構成的要素" },
+            { id: 5, q: "有關在顧客關係管理的設計實施步驟中,第一步驟指的是?", options: ["設計互動流程", "制定策略與目標", "選擇分析工具", "建立制度與管理"], ans: 1, exp: "" },
+            { id: 6, q: "下列有關 CRM 顧客關係管理的演進歷程階段之敘述何者為錯誤的?", options: ["1960年代銷售導向", "1980年代大眾行銷", "1980-2000年間關係行銷", "2000年以後至今顧客關係管理"], ans: 0, exp: "1960年代生產導向" },
+            { id: 7, q: "下列何者是顧客關係管理較為有關的網路技術泛指?", options: ["電子交易與技術服務", "資料收集與分析技術", "電子郵件或發送技術", "以上皆是"], ans: 3, exp: "" },
+            { id: 8, q: "電子資料交換的英文縮寫為?", options: ["EFT", "EOS", "EDI", "POS"], ans: 2, exp: "EDI全名為 Electronic Data Interchange 中文為「電子數據互換」它是一種在公司之間傳輸訂單、發票等作業文件的電子化手段。它通過計算機通信網絡將貿易、運輸、保險、銀行和海關等行業信息,用一種國際公認的標準格式,實現各有關部門或公司與企業之間的數據交換與處理,並完成以貿易為中心的全部過程" },
+            { id: 9, q: "當顧客知覺價值低時,企業可採取二種方法提高顧客知覺價值:一是增加顧客的總價值,而另一個方法是什麼?", options: ["增加通路", "增加廣告", "提供贈品", "降低顧客購買的總成本"], ans: 3, exp: "顧客在綜合考慮了取得與使用產品的成本/代價與所獲得的品質/利益之後,所作出的效益評估,是指顧客知覺價值" },
+            { id: 10, q: "「業種」是以什麼作為區別?", options: ["營業型態", "營業種類", "銷售的產品", "營業時間"], ans: 2, exp: "" },
+            { id: 11, q: "由總部負責店面的一切事情,加盟主只需給付總部加盟金或權利金的加盟方式是?", options: ["自願加盟", "特許加盟", "委託加盟", "直營連鎖"], ans: 2, exp: "" },
+            { id: 12, q: "銷售點管理系統的英文縮寫為?", options: ["EFT", "EOS", "EDI", "POS"], ans: 3, exp: "早期的POS是Point of Sales 的縮寫,就是”銷售點情報管理系統”。現在的POS 已提升為 Point of Service,以服務為導向的管理系統。在百貨公司,便利商店,大賣場結帳時看到的結帳螢幕、掃瞄器、價格顯示器等都屬於POS系統" },
+            { id: 13, q: "「直效行銷」屬於下列哪一種銷售型態?", options: ["便利商店", "無店舖銷售", "量販店", "商店街"], ans: 1, exp: "" },
+            { id: 14, q: "有關顧客終身價值(LTV)的敘述,所指的是什麼?", options: ["顧客一生中支付該產品或服務的總費用", "顧客目前的購買金額", "產品或服務的價值性", "顧客的滿意度"], ans: 0, exp: "" },
+            { id: 15, q: "在顧客忠誠度的敘述中有關態度忠誠方面,下列敘述何者為錯誤的?", options: ["認知忠誠", "情感忠誠", "行為意圖忠誠", "重覆購買行為"], ans: 3, exp: "答案(D)指的是行動忠誠" },
+            { id: 16, q: "一般衡量顧客終身價值(LTV)的四大變數,所指的是什麼?", options: ["顧客荷包佔有率", "顧客流失率", "顧客招攬率", "以上皆是"], ans: 3, exp: "" },
+            { id: 17, q: "RFM分析中的F與M分別是指什麼?", options: ["購買頻率、相關程度", "購買金額、購買頻率", "顧客價值、購買金額", "購買頻率、購買金額"], ans: 3, exp: "RFM分別是指交易日期接近性、購買頻率與購買金額" },
+            { id: 18, q: "由資料庫中尋找未知的規則或趨勢做為決策或規劃顧客關係管理方案用途的方法稱之為?", options: ["資料倉儲", "資料超市", "資料採礦", "資料處理"], ans: 2, exp: "" },
+            { id: 19, q: "在提高顧客忠誠度的敘述方面,下列敘述何者為正確的?", options: ["提高顧客的再購買意願", "提升顧客未來的購買額度", "透過推薦或其他方式提升其他顧客購買意願及額度", "以上皆是"], ans: 3, exp: "" },
+            { id: 20, q: "針對以下敘述何者較屬於忠誠度高顧客的特性?", options: ["願意做升級銷售買更貴的產品", "每次購買金額增加", "主動推薦更多的客戶", "以上皆是"], ans: 3, exp: "" },
+            { id: 21, q: "在現今的買方市場中非常注重關係行銷,下列敘述何者為正確的?", options: ["以產品為中心", "注重顧客終身價值佔有率", "大眾化廣告及促銷", "注重產品市場佔有率"], ans: 1, exp: "答案(A)(C)(D)為傳統行銷方式" },
+            { id: 22, q: "有關 CRM 顧客關係管理行銷目標與管理過程,請問第一階段為何?", options: ["達成交易", "發展關係", "接觸", "以上皆是"], ans: 2, exp: "CRM 顧客關係管理行銷目標與管理過程的三階段目標依序為「接觸——達成交易——發展關係」三個階段" },
+            { id: 23, q: "下述何者又稱直效行銷通路?", options: ["消費者", "零售商", "電話行銷", "中盤商"], ans: 2, exp: "直效行銷是指任何與消費者或企業直接進行溝通,意圖能直接產生回應之方式" },
+            { id: 24, q: "按照產品分類而言如消費習慣為經常性的、立即的購買,且不花精力比較的產品,謂之何者?", options: ["便利品", "特殊品", "選購品", "必需品"], ans: 0, exp: "" },
+            { id: 25, q: "下列何項比率又稱酸性測驗?", options: ["速動比率", "流動比率", "投資報酬率", "加值率"], ans: 0, exp: "速動比率為速動資產與流動負債之比,用以測驗企業緊急償債能力" },
+            { id: 26, q: "一般而言 CRM系統若依照其應用功能的不同,大致上可以分為三大類,其中以從事資料倉儲與資料採礦為主的稱為何種類型?", options: ["協作型 CRM系統", "資料分析型 CRM 系統", "客服型 CRM系統", "業績型 CRM系統"], ans: 1, exp: "" },
+            { id: 27, q: "根據服務三角形的觀念,任何服務組織存在著三種不同的行銷行為,下列何者不是?", options: ["體驗行銷", "內部行銷", "外部行銷", "互動行銷"], ans: 0, exp: "服務三角形是指外部行銷、內部行銷、互動行銷三種不同的行銷行為" },
+            { id: 28, q: "把二種或二種以上的產品包裝當做單一產品來賣,為何種定價法?", options: ["零頭定價法", "吸脂定價法", "畸零定價法", "包裹定價法"], ans: 3, exp: "通常包裹定價法又可稱配套式定價,對買者而言其總價便宜,對賣方而言,則可節省行銷成本" },
+            { id: 29, q: "商品由供應商(生產者)直接銷售給消費者這種通路稱為?", options: ["零階通路", "一階通路", "二階通路", "多階通路"], ans: 0, exp: "" },
+            { id: 30, q: "在STP 中所謂的S市場區隔其最主要的目的在於協助管理者發現:", options: ["競爭者", "消費能力", "目標客群", "產品種類"], ans: 2, exp: "" },
+            { id: 31, q: "下列哪一項不是生活型態的構成要素?", options: ["意見", "活動", "職業", "興趣"], ans: 2, exp: "生活型態是指一個人的活動、興趣、意見的綜合表現" },
+            { id: 32, q: "邊緣商圈是指位於商圈外圍,商店吸引力較弱,其通常包含大約幾成的顧客?", options: ["20%", "30%", "10%", "70%"], ans: 2, exp: "邊緣商圈其所占營業額來源比例大約為10% (註：原題庫詳解明確指出比例為10%)" },
+            { id: 33, q: "有關於所謂電話行銷的敘述,下列何者為正確的?", options: ["行銷方式可分為廠商主動 call in 及顧客主動 call out", "於1970年代興起", "是以電話為溝通工具、以資訊技術為整合、以提高銷售為目的", "在銷售過程中銷售商品的人員及商品,都是可以直接接觸的"], ans: 2, exp: "1.顧客主動 call in 及廠商主動 call out 2.於1960年代興起 3.在銷售過程中銷售商品的人員及商品,是無法直接接觸的" },
+            { id: 34, q: "大部份直效行銷會採用R-F-M 公式來確認潛在消費者的特性,及其最可能、最願意購買的顧客。即最近購買金額、____,來排列及篩選顧客。空格中應填入:", options: ["記憶", "購買次數", "購買特性", "購買地區"], ans: 1, exp: "" },
+            { id: 35, q: "針對消費者施以充分的商品或商標之廣告,以刺激需要,導引顧客自動自發地到商店來購買商品的策略謂之:", options: ["推式策略", "拉式策略", "價格策略", "通路策略"], ans: 1, exp: "" },
+            { id: 36, q: "有關傳統式行銷,下列敘述何者為錯誤的?", options: ["提升產品市場的佔有率", "以「交易」為主、重點在產品", "將眾多產品賣給同一個人", "利用TV、報紙媒體做大量的行銷"], ans: 2, exp: "答案(C)將一種產品賣給大多數人" },
+            { id: 37, q: "一店之立地商圈可分?", options: ["標準商圈與核心商圈", "集中商圈與分散商圈", "汽機車商圈與步行商圈", "主要商圈與次要商圈"], ans: 3, exp: "主要商圈是指最接近設店地點,並擁有高密度顧客與流動量最大客群的區域,商店具備最易接近性的競爭優勢,與競爭店有所區隔,主要掌握70%的營業額" },
+            { id: 38, q: "所謂POS是指?", options: ["電子訂貨系統", "銷售點管理系統", "即時銷售系統", "電子資料交換"], ans: 1, exp: "POS為point of sales,銷售點資訊管理系統" },
+            { id: 39, q: "為避免收銀台顧客結帳與顧客購物動線衝突,收銀台與貨架距離應保持幾公分以上?", options: ["50公分", "80公分", "100公分", "150公分"], ans: 3, exp: "150公分以上" },
+            { id: 40, q: "一般衡量顧客終身價值(LTV)的四大變數中所謂顧客保留率,所指的是什麼?", options: ["顧客購買某品牌產品的比率", "本期在本公司購買產品下一期則轉向其他公司購買的顧客比率。", "經過一些行銷活動而找尋到的新顧客比率或指本期新增加的顧客。", "下一期繼續向本公司購買的顧客比率"], ans: 3, exp: "" },
+            { id: 41, q: "有關 CRM 顧客關係管理第二階段達成交易行銷策略目標,下列敘述何者為正確的?", options: ["提升轉換率、創造銷售業績", "取得有效客戶名單、建立品牌印象", "提升客戶忠誠度、再度購買與市場佔有率", "以上皆非"], ans: 0, exp: "答案(B)為第一階段目標,答案(C)為第三階段目標" },
+            { id: 42, q: "何謂「規模經濟」?", options: ["隨著銷售量增加,單位收入隨之增加", "隨著生產量增加,單位變動成本維持不變", "隨著銷售量增加,單位毛利隨之增加", "隨著生產量增加,單位固定成本維持不變"], ans: 2, exp: "規模經濟係指隨著銷售量增加,總固定成本不變,致使單位固定成本下降,單位毛利增加" },
+            { id: 43, q: "下列何者為潛在顧客名單的來源?", options: ["現有顧客推薦", "拜訪陌生人", "參加商展", "以上皆是"], ans: 3, exp: "名錄、查詢電話等都是潛在顧客的來源" },
+            { id: 44, q: "所謂批發(wholesale)的意思是指主要的商品銷售是針對以下哪一對象?", options: ["零售商", "代理商", "經銷商", "以上皆是"], ans: 3, exp: "批發商是指主要銷售對象為非最終消費者" },
+            { id: 45, q: "請問下列何者不屬於賦予員工權能利益的方式之一?", options: ["縮短回覆時間", "事事請示,等待回應", "快速服務補救", "促進員工與顧客互動"], ans: 1, exp: "" },
+            { id: 46, q: "Yahoo!奇摩拍賣,是屬於哪種類型的電子商務經營模式?", options: ["B2B 電子商務模式", "C2B 電子商務模式", "B2C電子商務模式", "C2C 電子商務模式"], ans: 3, exp: "" },
+            { id: 47, q: "關於「服務品質觀念性模式」中的敘述,此模式存在五個服務品質落差,請問缺口三的落差是什麼?", options: ["設計落差", "溝通落差", "執行落差", "認知落差"], ans: 2, exp: "" },
+            { id: 48, q: "若要做到一對一行銷,個人化的交易紀錄是不可或缺的,以下相關敘述,何者有誤?", options: ["零售商透過POS系統就能取得個人交易資料", "信用卡公司透過客戶每月的簽帳單,可瞭解顧客消費特性", "個人化的交易紀錄是良好的市場區隔基礎", "個人化的交易紀錄是RFM 分析的依據"], ans: 0, exp: "POS系統必須能辨認消費者的不同,如零售商需有會員制度,否則無法取得顧客個人化資料" },
+            { id: 49, q: "有些公司發現透過CRM 執行毫無進展,下列哪一個可能是影響的因素?", options: ["系統設計不佳", "使用者並未加以利用", "缺少顧客導向的思維", "以上皆是"], ans: 3, exp: "理由很多,如前述之外,尚有如昂貴、合作者忽略系統等" },
+            { id: 50, q: "經由激發消費者的感覺、情緒、思考與行動,以促使消費者產生購買或使用產品的動機,同時設法使他們在購買或使用產品過後留下深刻印象的行銷方式是?", options: ["一對一行銷", "直效行銷", "體驗行銷", "關係行銷"], ans: 2, exp: "體驗行銷是經由激發消費者的感覺、情緒、思考與行動,以促使消費者產生購買或使用產品的動機,同時設法使他們在購買或使用產品過後留下深刻印象的行銷方式" },
+            { id: 51, q: "監督門市營運作業或人員的基層管理者是指?", options: ["總經理", "協理", "經理", "店長"], ans: 3, exp: "店長是管理階層與非管理階層間的橋樑" },
+            { id: 52, q: "英文縮寫\"KA\"的意思所指的是?", options: ["特殊通路", "主要客戶", "便利商店系統", "傳統通路"], ans: 1, exp: "" },
+            { id: 53, q: "請問在關係行銷中哪一種顧客的轉移成本最高,企業所提供的價值也很高,可創造高度的顧客承諾與忠誠?", options: ["家庭關係行銷層級", "產品關係行銷層級", "關係行銷層級", "顧客關係行銷層級"], ans: 0, exp: "" },
+            { id: 54, q: "請問有關服務的四大特性中,除無形性還有哪些特性?", options: ["不可分割性", "易變性", "不可儲存性", "以上皆是"], ans: 3, exp: "" },
+            { id: 55, q: "有關零售商在行銷通路中扮演的功能敘述中,何者是錯誤的?", options: ["提供顧客服務", "儲存", "提供少樣多量的商品", "將產品數量由大化小"], ans: 2, exp: "" },
+            { id: 56, q: "有關各機構對連鎖體系家數之定義或有不同,以下描述何者不正確?", options: ["經濟部商業司->5家以上", "國際連鎖加盟協會->10家以上", "中國國內貿易部->10家以上", "日本連鎖加盟協會->10家以上"], ans: 0, exp: "經濟部商業司->2家以上" },
+            { id: 57, q: "請問以下何者非影響電話行銷效果的因素?", options: ["聲音", "說話的內容", "穿著", "語調"], ans: 2, exp: "電話行銷顧客看不到銷售人員,因此衣著較不受影響" },
+            { id: 58, q: "一般我們常看到的書店、便利商店、超級市場等是屬於哪一種商店配置類型?", options: ["格子式", "自由式", "跑道式", "小商店式"], ans: 0, exp: "商店配置共有三種基本型式:自由式、格子式及小商店式,其中,格子式為最有效利用空間的一種,通常最被常使用" },
+            { id: 59, q: "在「服務品質觀念性模式」中,此模式存在五個服務品質落差,請問缺口一的落差是什麼?", options: ["認知落差", "設計落差", "執行落差", "溝通落差"], ans: 0, exp: "" },
+            { id: 60, q: "對於促銷目的的說法,下列何種有誤?", options: ["增加員工訓練機會", "增加特定商品銷售", "增加來店購買率", "穩定暨有顧客"], ans: 0, exp: "促銷活動主要目的在促進營業額的增加" },
+            { id: 61, q: "企業進行行銷工作的執行與規劃時,將關係行銷分為五種層次 1.基本型行銷 2.責任型行銷 3.反應型行銷 4.合夥型行銷 5.主動型行銷,請問正確的排序為何?", options: ["12345", "14352", "15243", "13254"], ans: 3, exp: "關係行銷分為五種層次正確的排序為1.基本型行銷2.反應型行銷3.責任型行銷4.主動型行銷5.合夥型行銷。" },
+            { id: 62, q: "請問有關體驗行銷與傳統行銷的比較敘述下列哪一個說明是正確的?", options: ["傳統行銷假設顧客是感性的", "體驗行銷假設顧客皆是理性的", "傳統行銷的研究方法較重視量化及口語化數據分析", "體驗行銷的研究方法只重視量化數據分析"], ans: 2, exp: "參考文獻為 Schmitt(1999)著作,A.傳統行銷假設顧客是理性的 B.體驗行銷假設顧客是理性與感性並重的 D.體驗行銷的研究方法與工具是多元的" },
+            { id: 63, q: "請問下列哪一種方法較不屬於投標競價訂價法之一?", options: ["最低價格標", "最有利標", "拍賣", "將本求利"], ans: 3, exp: "" },
+            { id: 64, q: "為了能方便顧客更看得見商品,一般而言最適當的陳列商品高度為?", options: ["顧客胸部到腹部高度之間的位置", "顧客眼睛高度以上的位置", "顧客腹部高度以下的位置。", "顧客眼睛到胸部高度之間的位置"], ans: 3, exp: "" },
+            { id: 65, q: "顧客生命週期主要包括了三個不同的階段,請問不包含下列哪一個階段?", options: ["獲取或接觸階段", "開發新商品階段", "增進或達成交易階段", "維持或發展關係階段"], ans: 1, exp: "" },
+            { id: 66, q: "本土連鎖賣場大潤發,已於2022年宣布被哪一家企業併購?", options: ["全聯福利中心", "統一超商", "愛買", "全家"], ans: 0, exp: "" },
+            { id: 67, q: "下列何種方式不是解雇員工的方法?", options: ["給予在職訓練", "降級減薪", "減少每周工作時數", "改聘為兼職人員"], ans: 0, exp: "給予在職訓練係在強化其工作職能" },
+            { id: 68, q: "關於價格需求彈性的敘述下列何者是正確的?", options: ["當需求的價格彈性大時,價格小幅變動並不會造成需求大幅變動", "當需求的價格彈性小時,價格變動不太影響需求", "越獨特性的產品價格彈性越大,因此越適合高價", "不易取代的產品,價格彈性越小,因此越適合低價"], ans: 1, exp: "當需求的價格彈性大時,價格小幅變動,會造成需求大幅變動；產品越獨特或越不易替代時,價格彈性越小,因此越適合高價" },
+            { id: 69, q: "如何降低銷貨成本,下列何者作法有誤?", options: ["經由集中採購跟供應商議價", "降低商品售價", "產地直銷,減少中間剝削", "開發有特色及附加價值高的產品"], ans: 1, exp: "降低商品售價係影響營業額,非銷貨成本" },
+            { id: 70, q: "下列何者是價格在行銷管理上扮演的角色之一?", options: ["有彈性的競爭武器與工具", "影響營業額與利潤", "傳達產品資訊", "以上皆是"], ans: 3, exp: "" },
+            { id: 71, q: "消費者的滿意度,是在下列哪一個購買決策階段形成的?", options: ["問題的察覺", "方案評估", "購買", "消費"], ans: 3, exp: "消費者購買決策過程為:問題察覺、資訊蒐集、方案評估、購買、購後行為" },
+            { id: 72, q: "有關7-ELEVEN的發展主要是跟上何種趨勢?", options: ["網路化", "連鎖化", "多元化", "國際化"], ans: 1, exp: "" },
+            { id: 73, q: "下列何者非服務藍圖的組成分子?", options: ["財務資源", "服務流程", "實體環境", "工作重點"], ans: 0, exp: "其組成包括:服務流程、實體環境、工作重點、負責單位" },
+            { id: 74, q: "有關流通服務業\"整合\"發展的描述何者不正確?", options: ["可作規模經濟之整合", "可作範疇經濟之整合", "性質相近的零售商進行聯合採購是屬於水平整合", "性質相近的零售商進行聯合採購是屬於垂直整合"], ans: 3, exp: "" },
+            { id: 75, q: "具差異化、有特色的商品或高利潤的主力商品,應陳列於貨架的哪一分段?", options: ["上段", "中段", "下段", "黃金段"], ans: 3, exp: "陳列貨架一般分為四段,黃金段適合陳列具差異化、有特色的商品或高利潤的主力商品" },
+            { id: 76, q: "根據 Holbrook 提出的體驗行銷四大類型,下列何者不屬於四大類型中的體驗所擁有的三項型態之一?", options: ["逃避現實", "興奮", "情感", "享樂"], ans: 1, exp: "根據 Holbrook 提出的體驗行銷四大類型,興奮是屬於娛樂的類型之一" },
+            { id: 77, q: "著名的雙11節慶網路購物,又稱為光棍節是由哪一家企業所提出的?", options: ["亞馬遜書店", "博客來", "阿里巴巴", "google"], ans: 2, exp: "" },
+            { id: 78, q: "下列何者不是本土的連鎖品牌之一?", options: ["麥當勞", "新東陽", "全國電子", "天仁茗茶"], ans: 0, exp: "" },
+            { id: 79, q: "下列何項不屬服務業消費者購買過程中的購買之前階段中的行為?", options: ["資訊蒐集", "消費者(顧客)參與", "方案評估與選擇", "問題察覺"], ans: 1, exp: "消費者購買決策過程為:問題察覺、資訊蒐集、方案評估、購買、購後行為" },
+            { id: 80, q: "零售業在整體國家經濟中所扮演的角色是?", options: ["生產", "消費", "供給", "需求"], ans: 2, exp: "" },
+            { id: 81, q: "下列何者不是商圈出現競爭店的外在原因?", options: ["交通動線更改", "公共設施興建", "外來人口增加", "公司政策改變"], ans: 3, exp: "一般造成商圈改變或消費市場擴大,最常見的原因有:交通因素、公共建設、社區變化及人口因素等" },
+            { id: 82, q: "下列何者非顧客體驗決定因素的外在刺激?", options: ["體驗動機", "服務功能", "實體環境", "服務人員"], ans: 0, exp: "體驗動機屬於內在心理因素" },
+            { id: 83, q: "下列何者不屬於體驗行銷四大類型中的娛樂所擁有的三項型態?", options: ["表達", "美學", "興奮", "出神入化"], ans: 0, exp: "表達是屬表現欲的型態之一(熱忱、表達、展露)" },
+            { id: 84, q: "綜合考量產品表現的原因歸屬、可控制性、穩定性而形成滿意度的方式,稱之?", options: ["期望落差模式", "歸因理論", "公平理論", "顧客流失分析"], ans: 1, exp: "根據歸因理論,若表現不佳的原因在於企業,且是可以掌控的、經常發生的,則不滿" },
+            { id: 85, q: "根據 Holbrook 提出的體驗行銷四大類型,下列何者不屬之?", options: ["娛樂", "交易", "表現欲", "佳訊分享"], ans: 1, exp: "根據 Holbrook 提出的體驗行銷四大類型:體驗、娛樂、表現欲、佳訊分享等" },
+            { id: 86, q: "下列何者不是影響消費者的需求與購買決策之社會文化因素?", options: ["家庭", "經濟能力", "參考團隊", "社會階層"], ans: 1, exp: "社會文化因素有:文化與次文化、家庭、參考團體、社會階層、社會角色等" },
+            { id: 87, q: "所謂連鎖經營3S特性是指:1.簡單化(simplification) 2.結構化(structure) 3.專業化(specialization) 4.標準化(standardization) ?", options: ["123", "124", "134", "234"], ans: 2, exp: "" },
+            { id: 88, q: "由顧客所重視的產品屬性及偏好,及對競爭產業屬性認知,訂出一產品或市場空間,再由空間中發掘顧客心目中該產品理想點位置的步驟稱之為?", options: ["區隔商品市場", "確立目標市場", "形成產品定位", "以上皆非"], ans: 2, exp: "" },
+            { id: 89, q: "以下對於問卷設計的論述,何者有誤?", options: ["根據研究目標列舉相關問題", "用字遣句應該簡單明瞭", "問題格式分為封閉式與開放式", "問卷設計完後,即可進行正式訪談"], ans: 3, exp: "在正式訪談前,應先做預先測試" },
+            { id: 90, q: "一個人會因為自己的背景或興趣而對某些刺激特別注意,這種現象叫做?", options: ["選擇性注意", "選擇性扭曲", "選擇性記憶", "選擇性遺忘"], ans: 0, exp: "消費者每天透過視覺、嗅覺、觸覺、味覺等,接觸到各式各樣的外在刺激,然而注意到的只是一小部分,此現象稱為選擇性注意" },
+            { id: 91, q: "企業間關係到買賣雙方的連結程度,如產業結盟或聯合採購行銷等方式,是屬於哪一種結合?", options: ["財務性結合", "結構性結合", "社會性結合", "以上皆是"], ans: 1, exp: "" },
+            { id: 92, q: "請問下列何者不屬於體驗行銷興起因素之一?", options: ["強調氛圍文化的消費傾向正在興起", "消費者的期望與喜好正走向純粹的理性或功能利益", "開始重視感性的價值", "企業將顧客體驗列為重要行銷策略之一"], ans: 1, exp: "體驗行銷興起的因素之一為消費者的期望與喜好已跳脫純粹的理性或功能利益走向於感性" },
+            { id: 93, q: "新產品上市時,常以低價吸引大量消費者購買,並取得較高的市場占有率,此定價策略為何?", options: ["吸脂定價法", "心理定價法", "差別定價法", "市場滲透定價法"], ans: 3, exp: "新產品導入初期,為盡速占有市場,以低價銷售的策略" },
+            { id: 94, q: "飯店或百貨公司的服務人員,因服務動作不一致而致服務結果有所改變,是因服務具有何特性所致?", options: ["無形性", "不可分割性", "易變性", "不可儲存性"], ans: 2, exp: "服務因具有易變性,致服務品質不夠穩定,有效甄選與訓練員工,以穩定服務水準,並製訂服務標準化及自動化,以提高服務品質" },
+            { id: 95, q: "下列何者「不是」連鎖體系所具有的優勢?", options: ["經營管理優勢", "創意優勢", "行銷優勢", "成本優勢"], ans: 1, exp: "" },
+            { id: 96, q: "有關電話行銷的優勢,下列何者錯誤?", options: ["沒有經濟規模的限制", "受時間長短的限制", "受距離遠近的限制", "直接掌握顧客的溝通"], ans: 2, exp: "電話行銷的優勢之一就是不受距離遠近的限制" },
+            { id: 97, q: "零售業擔任廠商與消費者之間的橋樑,所扮演的功能,下列何者為非?", options: ["將產品數量由大化小", "儲存", "增加產品與服務的價值", "提供最優惠的價格"], ans: 3, exp: "" },
+            { id: 98, q: "下列何種方法可以有助於產生創新服務構想?", options: ["屬性列舉法", "結構分析法", "腦力激盪法", "以上皆是"], ans: 3, exp: "" },
+            { id: 99, q: "就金流中的塑膠貨幣描述何者不正確?", options: ["信用卡付款時間較交易發生晚", "悠遊卡是屬於預付卡", "採金融卡付款屬於與交易同步的付款方式", "目前悠遊卡僅能用於交通運輸相關的付款"], ans: 3, exp: "悠遊卡已可進行小額消費" },
+            { id: 100, q: "組織中員工接受正式教育或訓練的程度,稱為?", options: ["制式化", "專門化", "專業化", "集權化"], ans: 2, exp: "組織結構構面係描述組織內部特徵,可以用來量測並比較組織,其構面包括:制式化、專門化、權威階層、集權化、專業化、人員比率等" },
+            { id: 101, q: "下列何者不屬於消費者行為模式市場刺激影響因素之一?", options: ["信譽", "品牌", "心理", "行銷刺激"], ans: 2, exp: "心理是屬於消費者行為模式背景影響因素之一" },
+            { id: 102, q: "以下對條碼的描述何者不正確?", options: ["作為資料自動擷取之用", "二維條碼較一維條碼的資料承載量為高", "EAN 碼為國際流通編碼的標準", "UPC碼為一種自用編碼方式"], ans: 3, exp: "UPC碼(Universal Product Code)為最早大規模應用的條碼,也是一種國際流通編碼的標準,其特性是一種長度固定、連續性的條碼,目前主要在美國和加拿大使用,由於其應用範圍廣泛,故又被稱萬用條碼。" },
+            { id: 103, q: "依據自身的競爭實力,參考成本和供需狀況來確定商品價格,請問是何種訂價法?", options: ["競爭導向訂價法", "顧客導向訂價法", "新產品訂價法", "成本導向訂價法"], ans: 0, exp: "" },
+            { id: 104, q: "下列何者不是衡量顧客知覺價值的方式?", options: ["消費整體利益-整體成本", "消費整體利益÷消費整體成本", "營業收入-銷貨成本", "消費整體品質-消費整體代價"], ans: 2, exp: "(營業收入-銷貨成本)係銷貨毛利的衡量方式" },
+            { id: 105, q: "對零售產業的特性描述哪一項不正確?", options: ["業種多", "家數多", "經營規模大", "進入障礙小"], ans: 2, exp: "一般言,目前零售服務產業的平均規模較小,因此家數多,進入障礙小" },
+            { id: 106, q: "不管是有形商品或無形服務我們可以根據顧客如何去判斷品質將商品品質區分為哪幾類?", options: ["探索品質", "經驗品質", "信用品質", "以上皆是"], ans: 3, exp: "" },
+            { id: 107, q: "次要商圈消費的主要理由為?", options: ["產品或服務具有差異", "消費方便", "促銷活動", "贈品"], ans: 0, exp: "主要商圈消費的主要理由為方便,顧客以固定客居多" },
+            { id: 108, q: "請問以自行車、機(汽)車圈為主的商圈,是何種商圈?", options: ["小型商圈", "中型商圈", "大型商圈", "超大商圈"], ans: 1, exp: "" },
+            { id: 109, q: "下列何者為立地評估的主要目的?", options: ["確立立地條件的具備性", "估算營業額是否準確度高", "營業計畫擬定的依據", "以上皆是"], ans: 3, exp: "立地評估的主要目的為:瞭解優良立地條件及要素是否具備、估算營業額是否穩定與精確,以及供營業計畫擬定之參考" },
+            { id: 110, q: "根據商品的分類、色彩、款式、型號、及價格等因素,來分配可運用的商品稱為?", options: ["行銷組合", "商品組合", "商品陳列", "動線安排"], ans: 1, exp: "根據商品的分類、色彩、款式、型號、及價格等因素,來分配可運用的商品稱為商品組合,又稱商品搭配" },
+            { id: 111, q: "有關顧客生命週期第三階段之行銷策略目標,下列敘述何者為正確的?", options: ["提升客戶忠誠度、再度購買與市場佔有率", "取得有效客戶名單、建立品牌印象", "提升轉換率、創造銷售業績", "以上皆非"], ans: 0, exp: "" },
+            { id: 112, q: "下列何者是影響產品價格的內部因素?", options: ["競爭廠商", "顧客反應", "行銷組合策略", "法令規定"], ans: 2, exp: "其他為影響價格的外部因素" },
+            { id: 113, q: "產品線可分為深與淺,下列何項為產品線深的業種?", options: ["專賣店", "便利商店", "量販店", "超級市場"], ans: 0, exp: "" },
+            { id: 114, q: "請問顧客關係管理的前身,是什麼行銷方式?", options: ["大眾行銷", "關係行銷", "生產行銷", "以上皆是"], ans: 1, exp: "" },
+            { id: 115, q: "下列何者不適合從事不良品的檢查時機?", options: ["進貨點收時", "價格變更時", "顧客結帳後", "上架補貨時"], ans: 2, exp: "應於顧客結帳前或結帳時" },
+            { id: 116, q: "依該商品的品種分類來陳列商品的方式,稱為?", options: ["用途別", "尺寸別", "對象別", "品種別"], ans: 3, exp: "如襪子可依男士、女士及兒童等依該商品的品種分類來陳列商品的方式" },
+            { id: 117, q: "下列何者不是消費者購買決策五階段之一?", options: ["需求確認", "品牌辨識", "資訊蒐集", "購買決策"], ans: 1, exp: "消費者購買決策過程為:問題察覺、資訊蒐集、方案評估、購買、購後行為" },
+            { id: 118, q: "下列哪種連鎖加盟的型態,相對而言加盟主負擔較重?", options: ["委託加盟", "特許加盟", "自願加盟", "直營連鎖"], ans: 2, exp: "" },
+            { id: 119, q: "下列何種手法,能夠同時提升現有顧客的成長潛力與銷售額?", options: ["顧客式銷售", "交叉銷售", "人員銷售", "目標群銷售"], ans: 1, exp: "交叉銷售與升級銷售能夠有效提升顧客的成長潛力與銷售額" },
+            { id: 120, q: "有關台灣流通服務業連鎖化發展的描述,何者不正確?", options: ["目前連鎖店數已超過獨立店數", "零售業營業額已有1/3以上是由連鎖加盟體系所貢獻", "連鎖加盟總部家數仍不到1,000家", "連鎖加盟總部家數已超過1,000家"], ans: 2, exp: "依據台灣連鎖暨加盟協會的調查2005年總部家數有1124家" },
+            { id: 121, q: "下列哪些因素衝擊了零售業管理?", options: ["科技的進步", "消費者的改變與消費市場兩極化", "政府法規和行政措施的變遷", "以上皆是"], ans: 3, exp: "" },
+            { id: 122, q: "下列選項中,哪一項為消費者涉入程度最高的產品?", options: ["可樂", "牙膏", "個人電腦", "零食"], ans: 2, exp: "涉入程度是指對購買行動或產品的注重、在意、感興趣的程度,一般而言,在購買重要、昂貴的產品時,涉入程度高" },
+            { id: 123, q: "訊息來源處與接收者之間,意念傳達和了解的步驟,稱為?", options: ["協商過程", "溝通過程", "談判過程", "以上皆非"], ans: 1, exp: "訊息來源處與接收者之間,意念傳達和了解的步驟,稱為溝通過程" },
+            { id: 124, q: "請問下列何者為直營連鎖店的缺點之一?", options: ["公司整體的形象及立場易趨於一致", "進貨成本較低", "因升遷較慢所以員工流動率高", "公司的營運不會因人員的變動而發生問題"], ans: 2, exp: "" },
+            { id: 125, q: "吸脂定價策略在下列何種情形下不宜採用?", options: ["消費者購買能力差", "限量商品", "消費需求高的商品", "產品品質高"], ans: 0, exp: "吸脂定價策略之產品價格較高,當消費者購買力差時,不宜採用" },
+            { id: 126, q: "企業選擇定位時最重要的是分析競爭者在目標市場的定位,一般較常用何種圖表表示之?", options: ["樞紐分析圖", "產品與市場發展矩陣", "產品知覺圖", "藍海策略分析法"], ans: 2, exp: "" },
+            { id: 127, q: "所謂零售(retail)的意思是指主要的商品銷售是針對以下哪一對象?", options: ["消費者", "零售商", "代理商", "經銷商"], ans: 0, exp: "零售商是指主要銷售對象為消費者" },
+            { id: 128, q: "代表商店形象,是營業額和利潤的來源的商品為?", options: ["補助商品", "相關商品", "主力商品", "刺激商品"], ans: 2, exp: "門市經營在商品管理上應貨色齊全,應包括三種商品:主力商品、輔助商品、相關商品。其中,主力商品代表該店的形象,是營業額和利潤的來源" },
+            { id: 129, q: "當組織中只有高階主管才有權作決策,此組織屬於?", options: ["分權的", "集權的", "授權的", "平權的"], ans: 1, exp: "組織結構構面係描述組織內部特徵,可以用來量測並比較組織,其構面包括:制式化、專門化、權威階層、集權化、專業化、人員比率等" },
+            { id: 130, q: "對特定服務或相關的人事物形成一套想法或價值判斷,是指顧客體驗的五大構面中的何者?", options: ["感覺", "情緒", "思考", "關聯"], ans: 2, exp: "顧客體驗包含五大構面為:感覺、情緒、思考、行動及關聯等,其中對於某個人事物形成一套想法或判斷的是思考" },
+            { id: 131, q: "統一集團引進MUJI進入台灣是較屬於哪種發展趨勢?", options: ["自有品牌", "綠色行銷", "e化", "國際化"], ans: 3, exp: "國際化包含引進國際品牌進駐,或是進軍國際市場均屬之!(本答案為相對較正確的答案)" },
+            { id: 132, q: "對每一個工作者實際應該做些什麼?如何去做?以及為什麼要做的一種書面說明,稱為?", options: ["工作規範", "工作說明書", "人力資源計畫", "人力甄選"], ans: 1, exp: "工作說明書係對工作的描述" },
+            { id: 133, q: "下列何者非顧客購買後可能產生的使用成本?", options: ["蒐集成本", "操作成本", "維修成本", "心理代價"], ans: 0, exp: "蒐集成本為顧客購買前之成本" },
+            { id: 134, q: "服務人員以他的專業知識及互動技巧,為個別消費者提供服務,稱之?", options: ["外部行銷", "內部行銷", "互動行銷", "網路行銷"], ans: 2, exp: "服務人員以他的專業知識及互動技巧,為個別消費者提供服務,稱之互動行銷" },
+            { id: 135, q: "請問世界上最大網路書店是哪一個?", options: ["亞馬遜書店", "博客來書店", "pchome 購物中心", "誠品書店"], ans: 0, exp: "" },
+            { id: 136, q: "下列何者不是家庭生命週期的階段?", options: ["童年", "單身", "結婚無小孩", "空巢期"], ans: 0, exp: "家庭生命週期係根據人生各個重要時期階段作為一般劃分標準,始於單身期,終於喪偶獨居階段" },
+            { id: 137, q: "促銷企劃需先進行資料蒐集與分析,其內容不包括下列何者?", options: ["商品分析", "媒體分析", "競爭者分析", "消費者分析"], ans: 1, exp: "促銷企劃需先進行資料蒐集與分析,包括:消費者分析、競爭者分析與商品分析等" },
+            { id: 138, q: "有關連鎖經營,以下敘述何者正確?A:委託加盟連鎖其資金是由總公司投入且營業利潤均歸總公司;B:特許加盟連鎖其資金投入是由總公司或相互投資,然營業利潤以加盟主為主", options: ["AB均正確", "A正確B不正確", "A不正確B正確", "AB均不正確"], ans: 2, exp: "" },
+            { id: 139, q: "如何降低銷售及管理費用,下列何者作法有誤?", options: ["減少人事費用,有效運用兼職人員", "作適當規模投資,降低折舊費用", "充分運用增加利息收入", "導入專櫃分攤部分租金"], ans: 2, exp: "充分運用增加利息收入係增加營業外收入" },
+            { id: 140, q: "請問下列何者不屬於消費者行為模式背景影響因素之一?", options: ["文化", "社會", "信譽", "心理"], ans: 2, exp: "信譽是屬於消費者行為模式市場刺激影響因素之一" },
+            { id: 141, q: "請問著名的80/20法則理論,是由哪一位學者所提出的?", options: ["科特勒", "波特", "彼得杜拉克", "帕雷托"], ans: 3, exp: "80/20 法則是由義大利經濟學家帕雷托於20世紀初所提出的" },
+            { id: 142, q: "以下何者是發展與建立顧客關係管理的主要關鍵?", options: ["顧客期望及顧客滿意", "顧客選擇及產品提供", "產品性能及顧客價值", "顧客價值與顧客滿意度"], ans: 3, exp: "關係建立的基石是顧客價值與滿意度" },
+            { id: 143, q: "下列何者不是以顧客流量來區分的商圈?", options: ["中型商圈", "次要商圈", "主要商圈", "邊緣商圈"], ans: 0, exp: "中型商圈是以交通工具為區分的" },
+            { id: 144, q: "下列何者不屬於企業創造顧客價值三大要素之一?", options: ["產品服務", "行銷通路", "參與人員", "企業本身"], ans: 1, exp: "" },
+            { id: 145, q: "若依照顧客關係行為行銷層級的分類排序1.關係行銷2.產品關係行銷3.家庭關係行銷4.顧客關係行銷來說,下列何者排序順序是正確的?", options: ["1234", "1243", "1324", "3421"], ans: 1, exp: "" },
+            { id: 146, q: "服務場所門窗、桌椅、地板等設施的好壞,也會影響消費意願,請問他是屬於服務品質的構面中的何種項目之一?", options: ["周遭情境", "空間/功能", "可靠性", "信賴感"], ans: 1, exp: "" },
+            { id: 147, q: "「管理者對消費者預期服務的認知」與「服務品質規格」之間的落差,而形成的服務品質缺口稱為?", options: ["顧客知識的缺口", "品質規格的缺口", "服務傳遞的缺口", "外部溝通的缺口"], ans: 1, exp: "此差距主要是由組織的資源多寡、對服務的要求與用心程度等因素決定" },
+            { id: 148, q: "提高營業額的因素,何者為非?", options: ["商品平均單價", "通行客數、顧客入店比率", "顧客交易比率、平均購買商品項數", "損益平衡率"], ans: 3, exp: "損益平衡率是指總收益正好等於總成本的銷售量或營業額,為安全性評估的項目" },
+            { id: 149, q: "請問下列何者不是品牌的四大構面之一?", options: ["通路", "屬性", "功能", "利益"], ans: 0, exp: "品牌的四大構面為1.屬性2.功能3.利益4.個性,簡稱(AFBP)" },
+            { id: 150, q: "下列何者不屬於店長每日應執行的工作?", options: ["人員狀況確認與工作分配", "昨日營業狀況確認", "賣場事務處理", "年度存貨盤點"], ans: 3, exp: "年度存貨盤點係屬店長年度工作內容之一" },
+            { id: 151, q: "學者 Berry(1995)探討「關係行銷」時所提出服務業的關係連結的三種類型中,請問有關結構性連結的敘述下列何者為真?", options: ["企業提供顧客認為具有價值的服務", "企業依賴價格誘因來確保顧客的忠誠度", "企業強調個人化服務,並試圖將顧客提升為優質顧客", "以上皆是"], ans: 0, exp: "" },
+            { id: 152, q: "賣場動線的種類不包括?", options: ["顧客動線", "店員動線", "商品動線", "管理動線"], ans: 2, exp: "賣場動線的種類有顧客動線、店員動線及管理或後勤動線等" },
+            { id: 153, q: "下列何者不屬於十大熱門加盟創業排行之一?", options: ["醫療器材行", "中式餐飲店", "飲料冰品店", "小吃店"], ans: 0, exp: "" },
+            { id: 154, q: "下列何者不是初級資料的蒐集方法?", options: ["調查法", "觀察法", "多元尺度法", "實驗法"], ans: 2, exp: "多元尺度法主要是研究消費者的態度,衡量消費者的知覺及偏好,並非資料的蒐集方法,而是資料的分析方法" },
+            { id: 155, q: "下列何者為組織中的利害關係人?", options: ["員工", "顧客", "股東", "以上皆是"], ans: 3, exp: "組織中的利害關係人有:老闆及股東、員工、顧客、供應商、債權人、管理者、工會、政府、社區等" },
+            { id: 156, q: "請問最常在問卷調查時所使用的量表是哪一個?", options: ["BCG 市場矩陣", "李克特氏量表", "AIO 生活型態量表", "以上皆是"], ans: 1, exp: "" },
+            { id: 157, q: "下列何者不屬於服務品質的構面中服務人員的項目之一?", options: ["可靠性", "熱誠回應", "精準度", "信賴感"], ans: 2, exp: "精準度為服務流程構面項目之一" },
+            { id: 158, q: "體驗行銷是以何種方式來分類產品的?", options: ["以產品屬性", "以產品效益", "以消費情境", "以產品價格"], ans: 2, exp: "體驗行銷是以消費情境來分類產品的,同時衍生出其競爭對手的界定" },
+            { id: 159, q: "學者 Berry(1995)探討「關係行銷」,曾將服務業的關係連結分為三個類型,並將關係行銷的做法按照和顧客結合的程度依序分為1.財務性連結、2.社會性連結及3.結構性連結,請問下列排序何者是正確的?", options: ["132", "123", "231", "321"], ans: 1, exp: "" },
+            { id: 160, q: "請問零售功能不包含下列哪項?", options: ["增加產品與服務的價值", "分擔製造商的儲存,使製造商不必建造過於龐大的倉庫", "將產品的數量由小化為大", "提供訊息給製造商、批發商及其他單位或個人"], ans: 2, exp: "" },
+            { id: 161, q: "有關商品組合之意義,何者正確?", options: ["主力商品-可作為永久性的商品", "相關商品-以主題系列的方式陳列出來", "刺激商品-對顧客而言是易於購買的目的性商品", "輔助商品-在價格和種類上扮演者提高商店格調的角色是必備的業種商品"], ans: 3, exp: "門市經營在商品管理上應貨色齊全,應包括三種商品:主力商品、輔助商品、相關商品" },
+            { id: 162, q: "請問英文縮寫\"WLS\"的意思所指的是?", options: ["軍公教系統", "便利商店系統", "盤商", "主要客戶"], ans: 2, exp: "" },
+            { id: 163, q: "下列關於「績效評估」的項目與方法組合何者為誤?", options: ["收益性———毛利率", "效率性———商品迴轉率", "成長性———交叉比率", "安全性———損益平衡點"], ans: 2, exp: "交叉比率為毛利率*商品週轉率,係屬效率性的分析項目" },
+            { id: 164, q: "流通四流中的最核心且最起始的活動是?", options: ["商流", "物流", "金流", "資訊流"], ans: 0, exp: "流通四流中,主要為商流/物流/金流,資訊流輔助此三個主要活動;而先有商流方伴隨有物流與金流之發生!" },
+            { id: 165, q: "以下何者不是行銷人員可以用以區隔市場的行為變數?", options: ["時機", "利益", "生活型態", "忠誠度"], ans: 2, exp: "生活型態是屬於心理變數" },
+            { id: 166, q: "下列何者情況不適合採用低價策略?", options: ["價格彈性小的產品", "為了提高競爭者的市場進入障礙", "新產品上市", "市場競爭激烈"], ans: 0, exp: "價格彈性小的產品較不具價格敏感度" },
+            { id: 167, q: "顧客除了希望能從維持長期關係的服務廠商得到有關核心服務的滿足外,亦希望得到其他利益,請問主要包括哪三大類?", options: ["信心利益", "社會利益", "特殊待遇利益", "以上皆是"], ans: 3, exp: "" },
+            { id: 168, q: "消費者心目中綜合某家商店的功能屬性(如商品組合、價格高低、陳列方式)及心理屬性(如歸屬感、親和力及趣味性)而形成的看法,是指?", options: ["品牌形象", "顧客忠誠度", "服務品質", "商店形象"], ans: 3, exp: "商店形象是指消費者心目中綜合某家商店的功能屬性(如商品組合、價格高低、陳列方式)及心理屬性(如歸屬感、親和力及趣味性)而形成的看法" },
+            { id: 169, q: "下列何種不屬體驗行銷的消費者決策模式?", options: ["理性方案評估", "產生消費願景", "以行動參與", "深刻體會"], ans: 0, exp: "體驗行銷的消費者決策模式為:產生消費願景、探勘式的資訊蒐尋、感性評估、以行動參與、深刻的體會及難忘的回憶" },
+            { id: 170, q: "以下對於價格的定義敘述,何者是錯誤的?", options: ["是消費者為取得某種有價值的商品所願意付出的金額或是代價", "是指在交換中,為獲得一項商品或服務所做的犧牲", "單純只指貨幣的付出", "以上皆非"], ans: 2, exp: "價格的定義還應包含非貨幣的付出" },
+            { id: 171, q: "專為配送企業體系內之商品而發展出來的物流中心是?", options: ["中立型物流中心", "封閉型物流中心", "營業型物流中心", "以上皆非"], ans: 1, exp: "" },
+            { id: 172, q: "在商店配置的種類中,商品展示可彈性的安排,且較具有視覺吸引力的為何種配置?", options: ["自由式", "格子式", "小商店式", "跑道式"], ans: 0, exp: "自由式商店配置最簡單的一種,以不規則的方式擺設,商品展示可彈性安排,顧客可自由移動" },
+            { id: 173, q: "請問顧客體驗的構面中,最先接觸的構面是哪一個,也扮演火車頭的角色?", options: ["感覺", "情緒", "思考", "行動"], ans: 0, exp: "顧客體驗的構面最先開始是由知覺系統形塑而成的" },
+            { id: 174, q: "百事可樂買下肯德基,可口可樂擁有麥當勞,請問百事可樂以及可口可樂之間的競爭,是屬於下列何種競爭?", options: ["不同業態間的競爭", "系統間的競爭", "同業態間的競爭", "垂直競爭"], ans: 1, exp: "" },
+            { id: 175, q: "下列何者非提升商品效率的作法?", options: ["提高營業額", "降低庫存量", "引入暢銷品", "提高毛利率"], ans: 1, exp: "降低存貨非一味降低庫存量,否則易發生缺貨及斷貨的情形" },
+            { id: 176, q: "流通四流中何者創造商品的空間與時間效用?", options: ["商流", "物流", "金流", "資訊流"], ans: 1, exp: "" },
+            { id: 177, q: "對流通服務業的描述何者正確?", options: ["是指批發業", "是指零售業", "包含批發與零售", "包含批發、零售與相關服務業"], ans: 3, exp: "包含批發、零售與相關服務業" },
+            { id: 178, q: "以下有關顧客關係行銷的論述,何者有誤?", options: ["以完成交易為主要目的", "廠商之間因有共同利益而形成聯盟,易於執行關係行銷", "以一對一行銷為終極手段,根據每位顧客不同的需求,提供不同的產品與服務", "雜貨店老闆與鄰居顧客互相寒暄,也是一種關係行銷"], ans: 0, exp: "關係行銷理論是以增強並延長交易雙方之間的關係為目的" },
+            { id: 179, q: "下列何者是連鎖加盟店的統一特徵之一?", options: ["大潤發", "統一價格", "統一廣告", "以上皆是"], ans: 3, exp: "" },
+            { id: 180, q: "目前有零售業導入自動結帳機,請問是屬於哪種發展趨勢?", options: ["多元化", "連鎖化", "綠色行銷", "智慧商店"], ans: 3, exp: "" },
+            { id: 181, q: "以下描述何者不正確?", options: ["業種是屬於銷售導向", "業態是屬於行銷導向", "就定位來看百貨公司較便利商店高格調且品項數多", "大型專賣店亦可稱作量販店"], ans: 3, exp: "" },
+            { id: 182, q: "有關資訊流的敘述何者不正確?", options: ["促銷 EDM 屬於商流階段的資訊", "貨品送達的簡訊通知屬於物流階段的資訊", "悠遊卡扣款後顯示餘額屬於金流階段的資訊", "先有資訊流才有商流"], ans: 3, exp: "資訊流為輔助商流、物流與金流" },
+            { id: 183, q: "關於服務品質的構面敘述,下列何者是正確的?", options: ["實體環境", "服務人員", "服務流程", "以上皆是"], ans: 3, exp: "" },
+            { id: 184, q: "對於顧客期望的管理,下列敘述何者有誤?", options: ["提供自由選擇的機會", "溝通服務的標準", "協調不切實際的期望", "一視同仁的服務提供"], ans: 3, exp: "應視不同顧客的需要,建立價值分級的服務提供模式" },
+            { id: 185, q: "下列何項非優良立地條件?", options: ["足夠的集客能力", "進出容易的門市腹地", "具有開店3年以上的持續力", "具有未來性"], ans: 2, exp: "具有開店10年以上的持續力" },
+            { id: 186, q: "當服務需求大於供給時,下列何因應方式是不適合的?", options: ["調漲價格", "開發新的需求", "實施預約制度", "增加服務產能"], ans: 1, exp: "開發新的需求主要在調節供給大於需求時採用" },
+            { id: 187, q: "銷售人員與顧客在溝通過程中,分別做出一些讓步,希望因而達成銷售共識之程序,稱為?", options: ["安撫", "協商", "談判", "退讓"], ans: 1, exp: "在協商過程中,雙方都會做出一些讓步,以望達成共識" },
+            { id: 188, q: "服務品質不包含下列哪項因素?", options: ["同理心", "熱心", "可信度", "回應能力"], ans: 1, exp: "服務品質有五項決定因素:可信度、回應能力、保證、同理心及有形物" },
+            { id: 189, q: "一個能吸引消費者的廣告需要具備何者特質?", options: ["令人熟悉", "給人正面印象", "難以置信", "與競爭者相似"], ans: 1, exp: "一則吸引人的有效廣告必需要可信、獨特,且不同於競爭者" },
+            { id: 190, q: "請問開發新客戶是維繫舊客戶成本的大約幾倍?", options: ["20-30倍", "30-40倍", "6-7 倍", "90-100倍"], ans: 2, exp: "" },
+            { id: 191, q: "下列何者是為特定的目的所蒐集的原始資料?", options: ["次級資料", "初級資料", "顧客交易資料庫", "以上皆是"], ans: 1, exp: "初級資料為特定目的所蒐集的原始資料" },
+            { id: 192, q: "以下對零售商所扮演的角色何者不正確?", options: ["數量由大化小", "提供單一化產品", "增加產品或服務的價值", "資訊蒐集"], ans: 1, exp: "零售商在行銷通路中扮演\"提供多元化商品\"非僅單一化商品" },
+            { id: 193, q: "由於管理者不能控制所有活動,應該只注意那些與標準有重大差異的事件,稱為?", options: ["目標管理", "走動式管理", "例外管理", "績效管理"], ans: 2, exp: "運用例外管理的目的在於節省管理者的時間,以便有餘裕去處理更重要的事務" },
+            { id: 194, q: "「直效行銷通路」為哪一階層的通路?", options: ["一階", "零階", "二階", "三階"], ans: 1, exp: "" },
+            { id: 195, q: "請問針對顧客生命週期三階段中的第一階段最主要的核心挑戰特性敘述是錯誤的?", options: ["差異化", "創新性", "獲利性", "便利性"], ans: 2, exp: "" },
+            { id: 196, q: "根據 Holbrook 提出的體驗行銷四大類型,下列何者為四大類型中的佳訊分享所擁有的三項型態之一?", options: ["教育", "證明", "認可", "以上皆是"], ans: 3, exp: "" },
+            { id: 197, q: "當消費者來門市消費時請消費者指出自己所居住位置的一種商圈範圍界定的調查方式,稱為?", options: ["地圖插針法", "顧客活動法", "顧客購買法", "汽機車牌照調查法"], ans: 0, exp: "商圈範圍之界定方法主要有,其包括:顧客調查法、地圖插針法、顧客活動法等" },
+            { id: 198, q: "請問下列有關顧客關係管理核心概念的敘述,何者是錯誤的?", options: ["將一種產品賣給大多數人行銷方式", "為顧客創造服務與價值", "贏得顧客長期忠誠度", "以上皆是"], ans: 0, exp: "強調一對一客製化行銷方式" },
+            { id: 199, q: "下列何者為POS 系統中前台的基本功能?", options: ["員工基本資料建檔作業", "採購作業", "銷售作業", "進貨作業"], ans: 2, exp: "POS系統的前台基本功能為銷售作業" },
+            { id: 200, q: "請問有關服務品質缺口一顧客知識的缺口,如何縮減缺口的措施敘述,下列何者是正確的?", options: ["相關決策人員與顧客直接交談溝通", "透過行銷研究了解消費者需求", "鼓勵現場人員直接反映消費者需求", "以上皆是"], ans: 3, exp: "" }
+        ];
+
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        // ==========================================
+        // 應用程式狀態與 LocalStorage 管理
+        // ==========================================
+        const STORAGE_KEYS = {
+            FAVORITES: 'dscrma_favorites_v1',
+            WRONG_LOG: 'dscrma_wrong_log_v1',     // { [qId]: count }
+            STATS: 'dscrma_stats_v1'              // { practicedIds: [], totalAnswered: 0, totalCorrect: 0 }
+        };
+
+        let appState = {
+            currentTab: 'study',
+            favorites: new Set(),
+            wrongLog: {},
+            stats: {
+                practicedIds: new Set(),
+                totalAnswered: 0,
+                totalCorrect: 0
+            },
+            // 講義模式篩選狀態
+            studyFilter: 'all', // 'all' | 'explained' | 'favorite'
+            studyRange: [0, 200],
+            showAnswers: true,
+            // 測驗設定狀態
+            quizConfig: {
+                count: 10,
+                rangeStart: 1,
+                rangeEnd: 50,
+                order: 'random',
+                feedback: 'instant'
+            },
+            // 進行中的測驗狀態
+            activeQuiz: {
+                questions: [],
+                userAnswers: {}, // { index: optionIndex }
+                currentIndex: 0,
+                feedbackMode: 'instant',
+                isWrongRetry: false,
+                startTime: null,
+                timerInterval: null,
+                elapsedSeconds: 0
+            }
+        };
+
+        // 初始化載入本機儲存資料
+        function loadStorage() {
+            try {
+                const favRaw = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+                if (favRaw) appState.favorites = new Set(JSON.parse(favRaw));
+
+                const wrongRaw = localStorage.getItem(STORAGE_KEYS.WRONG_LOG);
+                if (wrongRaw) appState.wrongLog = JSON.parse(wrongRaw);
+
+                const statsRaw = localStorage.getItem(STORAGE_KEYS.STATS);
+                if (statsRaw) {
+                    const parsed = JSON.parse(statsRaw);
+                    appState.stats.practicedIds = new Set(parsed.practicedIds || []);
+                    appState.stats.totalAnswered = parsed.totalAnswered || 0;
+                    appState.stats.totalCorrect = parsed.totalCorrect || 0;
+                }
+            } catch (e) {
+                console.error("讀取本機紀錄失敗:", e);
+            }
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([...appState.favorites]));
+                localStorage.setItem(STORAGE_KEYS.WRONG_LOG, JSON.stringify(appState.wrongLog));
+                localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify({
+                    practicedIds: [...appState.stats.practicedIds],
+                    totalAnswered: appState.stats.totalAnswered,
+                    totalCorrect: appState.stats.totalCorrect
+                }));
+            } catch (e) {
+                console.error("儲存本機紀錄失敗:", e);
+            }
+            updateDashboardStats();
+        }
+
+        // 更新頂部儀表板統計數據
+        function updateDashboardStats() {
+            document.getElementById('stat-practiced').textContent = appState.stats.practicedIds.size;
+            
+            const accEl = document.getElementById('stat-accuracy');
+            if (appState.stats.totalAnswered > 0) {
+                const pct = Math.round((appState.stats.totalCorrect / appState.stats.totalAnswered) * 100);
+                accEl.textContent = `${pct}%`;
+            } else {
+                accEl.textContent = `--%`;
+            }
+
+            const wrongCount = Object.keys(appState.wrongLog).length;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+            document.getElementById('stat-favorites').textContent = appState.favorites.size;
+
+            // 導覽列錯題徽章
+            const badge = document.getElementById('nav-wrong-badge');
+            if (wrongCount > 0) {
+                badge.textContent = wrongCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 分頁切換邏輯
+        // ==========================================
+        function switchTab(tabName) {
+            appState.currentTab = tabName;
+
+            ['study', 'quiz', 'wrong'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tabName) {
+                    btn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white text-indigo-600 shadow-sm";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900";
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'study') {
+                renderStudyList();
+            } else if (tabName === 'wrong') {
+                renderWrongList();
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 1. 講義瀏覽模式功能
+        // ==========================================
+        function setStudyFilter(filter) {
+            appState.studyFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1";
+            });
+            const activeBtn = document.getElementById(`filter-${filter}`);
+            activeBtn.className = "filter-chip px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1 shadow-xs";
+            renderStudyList();
+        }
+
+        function setStudyRange(start, end) {
+            appState.studyRange = [start, end];
+            document.querySelectorAll('.range-chip').forEach(btn => {
+                btn.className = "range-chip px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+            });
+            const activeBtn = document.getElementById(`range-${start}`);
+            if (activeBtn) {
+                activeBtn.className = "range-chip px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700 transition";
+            }
+            renderStudyList();
+        }
+
+        function filterByFavorites() {
+            switchTab('study');
+            setStudyFilter('favorite');
+        }
+
+        function clearSearch() {
+            document.getElementById('study-search').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderStudyList();
+        }
+
+        function toggleAllAnswers() {
+            appState.showAnswers = document.getElementById('toggle-answers').checked;
+            renderStudyList();
+        }
+
+        function toggleFavorite(qId, btnEl) {
+            if (appState.favorites.has(qId)) {
+                appState.favorites.delete(qId);
+            } else {
+                appState.favorites.add(qId);
+            }
+            saveStorage();
+            if (appState.currentTab === 'study') {
+                renderStudyList();
+            } else if (appState.currentTab === 'quiz') {
+                updateQuizFavoriteButton();
+            }
+        }
+
+        function renderStudyList() {
+            const container = document.getElementById('study-list');
+            const searchInput = document.getElementById('study-search').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            
+            if (searchInput.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const [rangeStart, rangeEnd] = appState.studyRange;
+
+            const filtered = QUESTION_BANK.filter(item => {
+                // 題號區間篩選
+                if (rangeStart > 0 && (item.id < rangeStart || item.id > rangeEnd)) return false;
+
+                // 類別篩選
+                if (appState.studyFilter === 'explained' && !item.exp) return false;
+                if (appState.studyFilter === 'favorite' && !appState.favorites.has(item.id)) return false;
+
+                // 關鍵字搜尋 (支援純數字題號或文字)
+                if (searchInput) {
+                    const matchId = item.id.toString() === searchInput || `第${item.id}題`.includes(searchInput);
+                    const matchQ = item.q.toLowerCase().includes(searchInput);
+                    const matchOpt = item.options.some(opt => opt.toLowerCase().includes(searchInput));
+                    const matchExp = item.exp && item.exp.toLowerCase().includes(searchInput);
+                    return matchId || matchQ || matchOpt || matchExp;
+                }
+                return true;
+            });
+
+            document.getElementById('study-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+                        <i data-lucide="search-x" class="w-12 h-12 text-slate-300 mx-auto"></i>
+                        <h3 class="text-base font-bold text-slate-700">找不到符合條件的題目</h3>
+                        <p class="text-xs text-slate-500">請嘗試更換關鍵字或重設篩選條件</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isFav = appState.favorites.has(item.id);
+                const wrongCount = appState.wrongLog[item.id] || 0;
+
+                const optionsHtml = item.options.map((opt, idx) => {
+                    const isCorrect = idx === item.ans;
+                    const showCorrectStyle = appState.showAnswers && isCorrect;
+                    
+                    return `
+                        <div class="flex items-start gap-3 p-3 rounded-xl border text-sm transition ${
+                            showCorrectStyle 
+                                ? 'bg-emerald-50/90 border-emerald-400 text-emerald-950 font-semibold' 
+                                : 'bg-slate-50/60 border-slate-200/80 text-slate-700'
+                        }">
+                            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                showCorrectStyle 
+                                    ? 'bg-emerald-600 text-white' 
+                                    : 'bg-white border border-slate-300 text-slate-600'
+                            }">${OPTION_LABELS[idx]}</span>
+                            <span class="flex-1 pt-0.5 leading-relaxed">${escapeHtml(opt)}</span>
+                            ${showCorrectStyle ? '<span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-md font-bold shrink-0">正確答案</span>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                const explanationHtml = appState.showAnswers ? (
+                    item.exp 
+                        ? `<div class="mt-4 p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-sm text-amber-950 flex items-start gap-2.5">
+                               <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                               <div><span class="font-bold text-amber-800">詳解：</span>${escapeHtml(item.exp)}</div>
+                           </div>`
+                        : `<div class="mt-4 px-3.5 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs text-slate-400 flex items-center gap-1.5">
+                               <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                               <span>正確答案為 (${OPTION_LABELS[item.ans]}) ${escapeHtml(item.options[item.ans])}（本題無額外文字詳解）</span>
+                           </div>`
+                ) : '';
+
+                return `
+                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6 hover:border-indigo-200 transition">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="flex items-start gap-3">
+                                <span class="px-2.5 py-1 bg-indigo-600 text-white text-xs font-bold rounded-lg shrink-0 mt-0.5">第 ${item.id} 題</span>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${escapeHtml(item.q)}</h3>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${wrongCount > 0 ? `<span class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-1 rounded-lg" title="歷史答錯次數">錯 ${wrongCount} 次</span>` : ''}
+                                <button onclick="toggleFavorite(${item.id})" class="p-2 rounded-xl border transition ${
+                                    isFav 
+                                        ? 'bg-amber-50 border-amber-300 text-amber-500' 
+                                        : 'bg-white border-slate-200 text-slate-400 hover:text-amber-500 hover:bg-amber-50/50'
+                                }" title="${isFav ? '取消收藏' : '加入重點收藏'}">
+                                    <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${explanationHtml}
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 2. 線上模擬測驗模式功能
+        // ==========================================
+        function selectQuizCount(count) {
+            appState.quizConfig.count = count;
+            document.querySelectorAll('.quiz-count-btn').forEach(btn => {
+                if (btn.dataset.count == count) {
+                    btn.className = "quiz-count-btn active border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-semibold py-2.5 px-3 rounded-xl text-sm transition";
+                } else {
+                    btn.className = "quiz-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition";
+                }
+            });
+
+            const customBox = document.getElementById('custom-range-box');
+            if (count === 'custom') {
+                customBox.classList.remove('hidden');
+                updateCustomRangeCount();
+            } else {
+                customBox.classList.add('hidden');
+            }
+        }
+
+        function updateCustomRangeCount() {
+            const s = Math.max(1, Math.min(200, parseInt(document.getElementById('quiz-range-start').value) || 1));
+            const e = Math.max(s, Math.min(200, parseInt(document.getElementById('quiz-range-end').value) || 200));
+            document.getElementById('custom-range-total').textContent = (e - s + 1);
+        }
+
+        document.getElementById('quiz-range-start')?.addEventListener('input', updateCustomRangeCount);
+        document.getElementById('quiz-range-end')?.addEventListener('input', updateCustomRangeCount);
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(customQuestionPool = null, isWrongRetry = false) {
+            let pool = [];
+
+            if (customQuestionPool) {
+                pool = shuffleArray(customQuestionPool);
+            } else {
+                const order = document.querySelector('input[name="quiz-order"]:checked').value;
+                const count = appState.quizConfig.count;
+
+                if (count === 'custom') {
+                    let s = parseInt(document.getElementById('quiz-range-start').value) || 1;
+                    let e = parseInt(document.getElementById('quiz-range-end').value) || 50;
+                    s = Math.max(1, Math.min(200, s));
+                    e = Math.max(s, Math.min(200, e));
+                    pool = QUESTION_BANK.filter(q => q.id >= s && q.id <= e);
+                    if (order === 'random') pool = shuffleArray(pool);
+                } else {
+                    pool = order === 'random' ? shuffleArray(QUESTION_BANK) : [...QUESTION_BANK];
+                    pool = pool.slice(0, Number(count));
+                }
+            }
+
+            if (pool.length === 0) return;
+
+            const feedbackMode = isWrongRetry ? 'instant' : document.querySelector('input[name="quiz-feedback"]:checked').value;
+
+            // 重設測驗狀態
+            clearInterval(appState.activeQuiz.timerInterval);
+            appState.activeQuiz = {
+                questions: pool,
+                userAnswers: {},
+                currentIndex: 0,
+                feedbackMode: feedbackMode,
+                isWrongRetry: isWrongRetry,
+                startTime: Date.now(),
+                elapsedSeconds: 0,
+                timerInterval: setInterval(updateQuizTimer, 1000)
+            };
+
+            // 切換 UI 顯示
+            document.getElementById('quiz-setup').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+
+            document.getElementById('quiz-mode-badge').textContent = isWrongRetry ? '錯題重測模式' : (feedbackMode === 'instant' ? '即時對答案模式' : '模擬考模式');
+            document.getElementById('quiz-total-idx').textContent = pool.length;
+            document.getElementById('quiz-timer').textContent = '00:00';
+
+            renderQuizNavGrid();
+            renderCurrentQuizQuestion();
+        }
+
+        function updateQuizTimer() {
+            appState.activeQuiz.elapsedSeconds++;
+            const mins = String(Math.floor(appState.activeQuiz.elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(appState.activeQuiz.elapsedSeconds % 60).padStart(2, '0');
+            document.getElementById('quiz-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function renderQuizNavGrid() {
+            const grid = document.getElementById('quiz-nav-grid');
+            const { questions, userAnswers, currentIndex, feedbackMode } = appState.activeQuiz;
+
+            document.getElementById('answered-count').textContent = Object.keys(userAnswers).length;
+
+            grid.innerHTML = questions.map((q, idx) => {
+                const isCurrent = idx === currentIndex;
+                const hasAnswered = userAnswers[idx] !== undefined;
+                let btnStyle = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+
+                if (hasAnswered) {
+                    if (feedbackMode === 'instant') {
+                        const isCorrect = userAnswers[idx] === q.ans;
+                        btnStyle = isCorrect ? 'bg-emerald-500 text-white font-bold' : 'bg-rose-500 text-white font-bold';
+                    } else {
+                        btnStyle = 'bg-emerald-500 text-white font-bold';
+                    }
+                }
+
+                if (isCurrent) {
+                    btnStyle += ' ring-2 ring-indigo-600 ring-offset-1';
+                }
+
+                return `
+                    <button onclick="jumpToQuestion(${idx})" class="h-9 rounded-lg text-xs font-medium transition flex items-center justify-center ${btnStyle}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentQuizQuestion() {
+            const { questions, userAnswers, currentIndex, feedbackMode } = appState.activeQuiz;
+            const q = questions[currentIndex];
+            const selectedOpt = userAnswers[currentIndex];
+            const hasAnswered = selectedOpt !== undefined;
+
+            // 更新題號與進度條
+            document.getElementById('quiz-current-idx').textContent = currentIndex + 1;
+            const progressPct = ((currentIndex + 1) / questions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPct}%`;
+
+            document.getElementById('q-orig-id').textContent = q.id;
+            document.getElementById('q-text').textContent = q.q;
+
+            updateQuizFavoriteButton();
+
+            // 渲染選項按鈕
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => {
+                let cardClass = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+                let badgeClass = "bg-slate-100 text-slate-600 border-slate-300";
+                let statusIcon = "";
+
+                if (feedbackMode === 'instant' && hasAnswered) {
+                    // 即時對答案模式且已作答
+                    if (idx === q.ans) {
+                        cardClass = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                        badgeClass = "bg-emerald-600 text-white border-emerald-600";
+                        statusIcon = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>`;
+                    } else if (idx === selectedOpt) {
+                        cardClass = "border-rose-500 bg-rose-50 text-rose-950 font-semibold";
+                        badgeClass = "bg-rose-600 text-white border-rose-600";
+                        statusIcon = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>`;
+                    } else {
+                        cardClass = "border-slate-200 opacity-60 text-slate-600";
+                    }
+                } else if (selectedOpt === idx) {
+                    // 模擬考模式已選取
+                    cardClass = "border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold ring-1 ring-indigo-600";
+                    badgeClass = "bg-indigo-600 text-white border-indigo-600";
+                }
+
+                const isDisabled = (feedbackMode === 'instant' && hasAnswered);
+
+                return `
+                    <button type="button" ${isDisabled ? 'disabled' : ''} onclick="selectQuizOption(${idx})" 
+                        class="w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${cardClass} ${isDisabled ? 'cursor-default' : 'cursor-pointer'}">
+                        <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeClass}">
+                            ${OPTION_LABELS[idx]}
+                        </span>
+                        <span class="flex-1 text-sm sm:text-base leading-relaxed">${escapeHtml(opt)}</span>
+                        ${statusIcon}
+                    </button>
+                `;
+            }).join('');
+
+            // 即時回饋面板顯示控制
+            const feedbackBox = document.getElementById('q-instant-feedback');
+            if (feedbackMode === 'instant' && hasAnswered) {
+                const isCorrect = selectedOpt === q.ans;
+                feedbackBox.classList.remove('hidden', 'border-emerald-300', 'bg-emerald-50/70', 'border-rose-300', 'bg-rose-50/70');
+                
+                const headerEl = document.getElementById('q-feedback-header');
+                const expEl = document.getElementById('q-feedback-explanation');
+
+                if (isCorrect) {
+                    feedbackBox.classList.add('border-emerald-300', 'bg-emerald-50/70');
+                    headerEl.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i><span class="text-emerald-800">回答正確！</span>`;
+                } else {
+                    feedbackBox.classList.add('border-rose-300', 'bg-rose-50/70');
+                    headerEl.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i><span class="text-rose-800">回答錯誤！正確答案為 (${OPTION_LABELS[q.ans]})</span>`;
+                }
+                expEl.textContent = q.exp ? `詳解：${q.exp}` : `正確選項：(${OPTION_LABELS[q.ans]}) ${q.options[q.ans]}`;
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // 上一題 / 下一題按鈕狀態
+            document.getElementById('btn-prev-q').disabled = currentIndex === 0;
+            const nextBtn = document.getElementById('btn-next-q');
+            if (currentIndex === questions.length - 1) {
+                nextBtn.innerHTML = `<span>完成並交卷</span><i data-lucide="check" class="w-5 h-5"></i>`;
+                nextBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition";
+            } else {
+                nextBtn.innerHTML = `<span>下一題</span><i data-lucide="chevron-right" class="w-5 h-5"></i>`;
+                nextBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition";
+            }
+
+            renderQuizNavGrid();
+            lucide.createIcons();
+        }
+
+        function selectQuizOption(optIdx) {
+            const { questions, userAnswers, currentIndex, feedbackMode } = appState.activeQuiz;
+            if (feedbackMode === 'instant' && userAnswers[currentIndex] !== undefined) return;
+
+            appState.activeQuiz.userAnswers[currentIndex] = optIdx;
+            renderCurrentQuizQuestion();
+        }
+
+        function prevQuestion() {
+            if (appState.activeQuiz.currentIndex > 0) {
+                appState.activeQuiz.currentIndex--;
+                renderCurrentQuizQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const { currentIndex, questions } = appState.activeQuiz;
+            if (currentIndex < questions.length - 1) {
+                appState.activeQuiz.currentIndex++;
+                renderCurrentQuizQuestion();
+            } else {
+                confirmSubmitQuiz();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            appState.activeQuiz.currentIndex = idx;
+            renderCurrentQuizQuestion();
+        }
+
+        function updateQuizFavoriteButton() {
+            const q = appState.activeQuiz.questions[appState.activeQuiz.currentIndex];
+            const btn = document.getElementById('quiz-fav-btn');
+            const isFav = appState.favorites.has(q.id);
+            btn.className = `p-2 rounded-xl border transition shrink-0 ${
+                isFav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 hover:bg-amber-50 text-slate-400'
+            }`;
+            btn.innerHTML = `<i data-lucide="star" class="w-5 h-5 ${isFav ? 'fill-amber-400' : ''}"></i>`;
+            lucide.createIcons();
+        }
+
+        function toggleCurrentQuizFavorite() {
+            const q = appState.activeQuiz.questions[appState.activeQuiz.currentIndex];
+            toggleFavorite(q.id);
+        }
+
+        function confirmSubmitQuiz() {
+            const { questions, userAnswers } = appState.activeQuiz;
+            const unansweredCount = questions.length - Object.keys(userAnswers).length;
+
+            if (unansweredCount > 0) {
+                openModal(
+                    "尚有未作答題目",
+                    `您還有 ${unansweredCount} 題尚未作答（未作答將以答錯計算），確定要現在交卷結算嗎？`,
+                    () => finalizeQuiz()
+                );
+            } else {
+                finalizeQuiz();
+            }
+        }
+
+        function finalizeQuiz() {
+            clearInterval(appState.activeQuiz.timerInterval);
+            const { questions, userAnswers, elapsedSeconds } = appState.activeQuiz;
+
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            questions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.ans;
+
+                // 更新全域統計
+                appState.stats.practicedIds.add(q.id);
+                appState.stats.totalAnswered++;
+
+                if (isCorrect) {
+                    correctCount++;
+                    appState.stats.totalCorrect++;
+                } else {
+                    wrongCount++;
+                    // 寫入錯題本 (累計錯誤次數)
+                    appState.wrongLog[q.id] = (appState.wrongLog[q.id] || 0) + 1;
+                }
+            });
+
+            saveStorage();
+
+            // 計算分數 (滿分100分制)
+            const score = Math.round((correctCount / questions.length) * 100);
+            const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(elapsedSeconds % 60).padStart(2, '0');
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-total').textContent = questions.length;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-time').textContent = `${mins}:${secs}`;
+
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            renderQuizReviewList();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuizReviewList() {
+            const container = document.getElementById('quiz-review-list');
+            const onlyWrong = document.getElementById('res-only-wrong').checked;
+            const { questions, userAnswers } = appState.activeQuiz;
+
+            const items = questions.map((q, idx) => ({ q, idx, userAns: userAnswers[idx] }))
+                .filter(item => !onlyWrong || item.userAns !== item.q.ans);
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">沒有符合條件的檢討題目 🎉</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(({ q, idx, userAns }) => {
+                const isCorrect = userAns === q.ans;
+                const userAnsText = userAns !== undefined ? `(${OPTION_LABELS[userAns]}) ${q.options[userAns]}` : '未作答';
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 space-y-3 shadow-xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                    第 ${idx + 1} 題 (題庫 #${q.id})
+                                </span>
+                                <h4 class="font-bold text-slate-900 text-base">${escapeHtml(q.q)}</h4>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">
+                                ${isCorrect ? '答對' : '答錯'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+                            <div class="p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                                <span class="font-semibold">您的答案：</span>${escapeHtml(userAnsText)}
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900">
+                                <span class="font-semibold">正確答案：</span>(${OPTION_LABELS[q.ans]}) ${escapeHtml(q.options[q.ans])}
+                            </div>
+                        </div>
+
+                        ${q.exp ? `<div class="p-3 bg-amber-50/70 border border-amber-200/70 rounded-xl text-xs sm:text-sm text-amber-950"><span class="font-bold">詳解：</span>${escapeHtml(q.exp)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetQuizToSetup() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-setup').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 3. 錯題複習中心功能
+        // ==========================================
+        function renderWrongList() {
+            const wrongIds = Object.keys(appState.wrongLog).map(Number).sort((a, b) => appState.wrongLog[b] - appState.wrongLog[a]);
+            const container = document.getElementById('wrong-list');
+            const emptyState = document.getElementById('wrong-empty-state');
+            const retryBtn = document.getElementById('btn-retry-wrong');
+            const clearBtn = document.getElementById('btn-clear-wrong');
+
+            document.getElementById('wrong-retry-count').textContent = wrongIds.length;
+
+            if (wrongIds.length === 0) {
+                emptyState.classList.remove('hidden');
+                container.innerHTML = '';
+                retryBtn.disabled = true;
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            retryBtn.disabled = false;
+            clearBtn.classList.remove('hidden');
+
+            container.innerHTML = wrongIds.map(id => {
+                const item = QUESTION_BANK.find(q => q.id === id);
+                if (!item) return '';
+                const errCount = appState.wrongLog[id];
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="px-2.5 py-1 bg-slate-800 text-white text-xs font-bold rounded-lg shrink-0 mt-0.5">第 ${item.id} 題</span>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${escapeHtml(item.q)}</h3>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                                <span class="px-2.5 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-lg">累計錯誤 ${errCount} 次</span>
+                                <button onclick="removeWrongQuestion(${item.id})" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition flex items-center gap-1" title="已熟練並移出錯題本">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>標記為已熟練</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${item.options.map((opt, idx) => {
+                                const isCorrect = idx === item.ans;
+                                return `
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl border text-sm ${
+                                        isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600'
+                                    }">
+                                        <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                                            isCorrect ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-500'
+                                        }">${OPTION_LABELS[idx]}</span>
+                                        <span class="flex-1 pt-0.5">${escapeHtml(opt)}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${item.exp ? `
+                            <div class="p-3.5 bg-amber-50/80 border border-amber-200 rounded-xl text-sm text-amber-950 flex items-start gap-2">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                                <div><span class="font-bold">詳解：</span>${escapeHtml(item.exp)}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function removeWrongQuestion(qId) {
+            delete appState.wrongLog[qId];
+            saveStorage();
+            renderWrongList();
+        }
+
+        function showClearWrongModal() {
+            openModal(
+                "清空錯題本",
+                "確定要清空所有錯題紀錄嗎？此操作無法復原。",
+                () => {
+                    appState.wrongLog = {};
+                    saveStorage();
+                    renderWrongList();
+                }
+            );
+        }
+
+        function startWrongQuestionsQuiz() {
+            const wrongIds = Object.keys(appState.wrongLog).map(Number);
+            const pool = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+            if (pool.length === 0) return;
+
+            switchTab('quiz');
+            startQuiz(pool, true);
+        }
+
+        // ==========================================
+        // 鍵盤快捷鍵支援 (測驗進行中)
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            if (appState.currentTab !== 'quiz') return;
+            if (document.getElementById('quiz-active').classList.contains('hidden')) return;
+            if (!document.getElementById('custom-modal').classList.contains('hidden')) return;
+
+            const key = e.key.toUpperCase();
+            if (['1', 'A'].includes(key)) selectQuizOption(0);
+            else if (['2', 'B'].includes(key)) selectQuizOption(1);
+            else if (['3', 'C'].includes(key)) selectQuizOption(2);
+            else if (['4', 'D'].includes(key)) selectQuizOption(3);
+            else if (e.key === 'ArrowLeft') prevQuestion();
+            else if (e.key === 'ArrowRight') nextQuestion();
+        });
+
+        // ==========================================
+        // 自訂 Modal 與工具函式
+        // ==========================================
+        let modalConfirmCallback = null;
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modalConfirmCallback = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            modalConfirmCallback = null;
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (modalConfirmCallback) modalConfirmCallback();
+            closeModal();
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStorage();
+            updateDashboardStats();
+            renderStudyList();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
