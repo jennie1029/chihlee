@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1151 消費者行為期末考試 互動式題庫與學習系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 列印樣式優化 */
+        @media print {
+            header, nav, .no-print, #dashboard-banner, footer {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            article {
+                break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 12px !important;
+                padding: 12px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- 品牌標題 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-sm">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">1151 消費者行為期末考</h1>
+                                <span class="hidden sm:inline-block text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md border border-indigo-100">Ch.3 ~ Ch.5</span>
+                            </div>
+                            <p class="text-xs text-slate-500">期末考試參考資料 • 完整 110 題精選題庫與解析</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 三大核心模式切換分頁 -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl self-stretch md:self-auto" role="tablist">
+                    <button onclick="switchTab('study')" id="tab-study" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white text-indigo-600 shadow-xs">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>講義瀏覽</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                        <span>線上測驗</span>
+                    </button>
+                    <button onclick="switchTab('wrong')" id="tab-wrong" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 relative">
+                        <i data-lucide="bookmark-x" class="w-4 h-4"></i>
+                        <span>錯題複習</span>
+                        <span id="nav-wrong-badge" class="hidden ml-0.5 bg-rose-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 學習進度與統計儀表板 -->
+    <section id="dashboard-banner" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white py-4 shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 flex items-center gap-3">
+                    <div class="bg-indigo-500/30 p-2 rounded-lg">
+                        <i data-lucide="layers" class="w-5 h-5 text-indigo-200"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300">已練習題數</p>
+                        <p class="text-lg sm:text-xl font-bold"><span id="stat-practiced">0</span> <span class="text-xs font-normal text-slate-400">/ 110</span></p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 flex items-center gap-3">
+                    <div class="bg-emerald-500/30 p-2 rounded-lg">
+                        <i data-lucide="target" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300">累計正確率</p>
+                        <p class="text-lg sm:text-xl font-bold text-emerald-300" id="stat-accuracy">--%</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 flex items-center gap-3 cursor-pointer hover:bg-white/15 transition" onclick="switchTab('wrong')">
+                    <div class="bg-rose-500/30 p-2 rounded-lg">
+                        <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300">待複習錯題</p>
+                        <p class="text-lg sm:text-xl font-bold text-rose-300" id="stat-wrong">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 flex items-center gap-3 cursor-pointer hover:bg-white/15 transition" onclick="jumpToFavorites()">
+                    <div class="bg-amber-500/30 p-2 rounded-lg">
+                        <i data-lucide="star" class="w-5 h-5 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300">重點星號收藏</p>
+                        <p class="text-lg sm:text-xl font-bold text-amber-300" id="stat-favorites">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主內容容器 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==========================================
+             模組 1：講義瀏覽模式 (Lecture & Study Mode)
+             ========================================== -->
+        <div id="view-study" class="fade-in space-y-5">
+            <!-- 控制與篩選工具列 -->
+            <div class="no-print bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                <div class="flex flex-col lg:flex-row gap-3.5 justify-between">
+                    <!-- 關鍵字搜尋框 -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="study-search" oninput="renderStudyList()" placeholder="搜尋題號、題幹關鍵字（如：短期記憶、馬斯洛、本我、VALS）或解析..." 
+                            class="w-full pl-11 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        <button id="clear-search-btn" onclick="clearStudySearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- 右側功能按鈕組 -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- 答案顯示/隱藏切換 -->
+                        <div class="flex items-center gap-2.5 bg-indigo-50/80 px-3.5 py-2 rounded-xl border border-indigo-100">
+                            <i data-lucide="eye" class="w-4 h-4 text-indigo-600"></i>
+                            <span class="text-sm font-semibold text-indigo-950">顯示答案與解析</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-global-answers" checked onchange="handleGlobalAnswerToggle()" class="sr-only peer">
+                                <div class="w-10 h-5.5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
+
+                        <!-- 列印講義按鈕 -->
+                        <button onclick="printLecture()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition flex items-center gap-1.5" title="列印或另存為 PDF 講義">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">列印講義</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 章節與收藏篩選標籤 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setChapterFilter('all')" id="ch-btn-all" class="ch-chip px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
+                            全部題庫 (110)
+                        </button>
+                        <button onclick="setChapterFilter(3)" id="ch-btn-3" class="ch-chip px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Ch.3 記憶與知識 (1-30)
+                        </button>
+                        <button onclick="setChapterFilter(4)" id="ch-btn-4" class="ch-chip px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Ch.4 動機、涉入與價值觀 (31-70)
+                        </button>
+                        <button onclick="setChapterFilter(5)" id="ch-btn-5" class="ch-chip px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Ch.5 自我概念、人格與生活型態 (71-110)
+                        </button>
+                    </div>
+
+                    <button onclick="toggleFavoriteOnlyFilter()" id="btn-fav-filter" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
+                        <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i>
+                        <span>僅看重點收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 狀態提示列 -->
+            <div class="no-print flex items-center justify-between text-xs sm:text-sm text-slate-600 px-1">
+                <p>目前顯示 <span id="study-visible-count" class="font-bold text-indigo-600">110</span> 題 <span id="peek-hint" class="hidden text-amber-600 font-medium ml-2">（已開啟背誦遮蔽模式，可點擊單題「偷看答案」）</span></p>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i> 回到頂部
+                </button>
+            </div>
+
+            <!-- 講義題目列表容器 -->
+            <div id="study-list" class="space-y-4">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </div>
+
+        <!-- ==========================================
+             模組 2：線上模擬測驗 (Online Quiz Mode)
+             ========================================== -->
+        <div id="view-quiz" class="hidden fade-in">
+            <!-- 2A. 測驗設定面板 -->
+            <div id="quiz-setup" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-2 pb-4 border-b border-slate-100">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">線上模擬測驗設定</h2>
+                    <p class="text-sm text-slate-500">期末考標準題型：單選題 50 題（每題 2 分，滿分 100 分）</p>
+                </div>
+
+                <!-- 1. 出題範圍 -->
+                <div class="space-y-2.5">
+                    <label class="block text-sm font-bold text-slate-800">1. 選擇測驗範圍</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+                            <input type="radio" name="quiz-scope" value="all" checked onchange="onQuizScopeChange()" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">全部範圍 (Ch.3 ~ Ch.5)</p>
+                                <p class="text-xs text-slate-500">共 110 題完整題庫</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+                            <input type="radio" name="quiz-scope" value="3" onchange="onQuizScopeChange()" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">第 3 章：記憶與知識</p>
+                                <p class="text-xs text-slate-500">第 1 ~ 30 題 (共 30 題)</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+                            <input type="radio" name="quiz-scope" value="4" onchange="onQuizScopeChange()" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">第 4 章：動機、涉入與價值觀</p>
+                                <p class="text-xs text-slate-500">第 31 ~ 70 題 (共 40 題)</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+                            <input type="radio" name="quiz-scope" value="5" onchange="onQuizScopeChange()" class="w-4 h-4 text-indigo-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">第 5 章：自我概念、人格與生活型態</p>
+                                <p class="text-xs text-slate-500">第 71 ~ 110 題 (共 40 題)</p>
+                            </div>
+                        </label>
+                        <label class="sm:col-span-2 flex items-center gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/50">
+                            <input type="radio" name="quiz-scope" value="favorite" onchange="onQuizScopeChange()" class="w-4 h-4 text-amber-600">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-400"></i>
+                                    僅測驗「重點星號收藏」題目
+                                </p>
+                                <p class="text-xs text-slate-500">目前共收藏 <span id="setup-fav-count" class="font-bold text-amber-700">0</span> 題</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. 測驗題數 -->
+                <div class="space-y-2.5">
+                    <label class="block text-sm font-bold text-slate-800">2. 選擇測驗題數</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="selectQuizCount(10)" class="q-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="10">
+                            10 題<br><span class="text-xs font-normal opacity-75">快速暖身</span>
+                        </button>
+                        <button type="button" onclick="selectQuizCount(20)" class="q-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="20">
+                            20 題<br><span class="text-xs font-normal opacity-75">小試身手</span>
+                        </button>
+                        <button type="button" onclick="selectQuizCount(50)" class="q-count-btn active border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold py-2.5 px-3 rounded-xl text-sm transition" data-count="50">
+                            50 題 (標準)<br><span class="text-xs font-normal">每題2分滿分100</span>
+                        </button>
+                        <button type="button" onclick="selectQuizCount(110)" class="q-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition" data-count="110">
+                            全範圍<br><span class="text-xs font-normal opacity-75">該範圍全出</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 出題順序與作答回饋 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-800">3. 出題順序</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="quiz-order" value="random" checked class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm font-medium text-slate-800">隨機亂數抽題</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="quiz-order" value="sequential" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm font-medium text-slate-800">依原題號順序</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-800">4. 作答批改模式</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="quiz-mode" value="instant" checked class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm font-medium text-slate-800">即時練習 (選完看解析)</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="quiz-mode" value="exam" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm font-medium text-slate-800">模擬考試 (交卷統一計分)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3">
+                    <button onclick="startQuiz()" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <span>開始進行測驗</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2B. 測驗進行中介面 -->
+            <div id="quiz-active" class="hidden space-y-5">
+                <!-- 測驗頂部資訊列 -->
+                <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-badge" class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg">模擬測驗</span>
+                        <span class="text-sm font-semibold text-slate-700">
+                            第 <span id="quiz-curr-num" class="text-indigo-600 text-lg font-extrabold">1</span> / <span id="quiz-total-num">50</span> 題
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg text-sm font-mono font-bold">
+                            <i data-lucide="timer" class="w-4 h-4 text-indigo-600"></i>
+                            <span id="quiz-timer">00:00</span>
+                        </div>
+                        <button onclick="confirmSubmitQuiz()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-xs transition">
+                            交卷結算
+                        </button>
+                    </div>
+
+                    <!-- 進度條 -->
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="quiz-progress" class="bg-indigo-600 h-full transition-all duration-300" style="width: 2%"></div>
+                    </div>
+                </div>
+
+                <!-- 作答區與右側答題卡 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- 左側題目卡片 -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xs border border-slate-200 space-y-6">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span id="q-chapter-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-100">Ch.3 記憶與知識</span>
+                                        <span class="text-xs font-medium text-slate-400">原題庫第 <span id="q-orig-id">1</span> 題</span>
+                                    </div>
+                                    <h3 id="q-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed pt-1">
+                                        題目載入中...
+                                    </h3>
+                                </div>
+
+                                <!-- 疑慮旗標與收藏按鈕 -->
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button id="quiz-flag-btn" onclick="toggleCurrentFlag()" class="p-2 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-400 transition" title="標記疑慮題目（稍後檢查）">
+                                        <i data-lucide="flag" class="w-4 h-4"></i>
+                                    </button>
+                                    <button id="quiz-fav-btn" onclick="toggleCurrentFav()" class="p-2 rounded-xl border border-slate-200 hover:bg-amber-50 text-slate-400 transition" title="加入重點收藏">
+                                        <i data-lucide="star" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 選項清單 -->
+                            <div id="q-options-box" class="space-y-3">
+                                <!-- 動態生成 -->
+                            </div>
+
+                            <!-- 即時練習模式的觀念解析 -->
+                            <div id="q-instant-exp" class="hidden p-4 rounded-xl border space-y-1.5 fade-in">
+                                <div id="q-instant-header" class="flex items-center gap-2 font-bold text-base"></div>
+                                <p id="q-instant-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- 底部換題按鈕 -->
+                        <div class="flex items-center justify-between gap-3">
+                            <button id="btn-prev" onclick="prevQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                <span>上一題</span>
+                            </button>
+                            <span class="hidden sm:inline text-xs text-slate-400">快捷鍵：按 1~4 或 A~D 作答，← → 換題</span>
+                            <button id="btn-next" onclick="nextQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">
+                                <span>下一題</span>
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右側答題卡導覽面板 -->
+                    <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200 h-fit space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-600"></i>
+                                答題卡導覽
+                            </h4>
+                            <span class="text-xs text-slate-500">已答 <span id="quiz-answered-num" class="font-bold text-indigo-600">0</span> 題</span>
+                        </div>
+                        <div id="quiz-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-80 overflow-y-auto p-1">
+                            <!-- 動態生成 -->
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs ring-2 ring-indigo-600 inline-block"></span> 目前題目</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-slate-200 inline-block"></span> 尚未作答</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> 已答 / 答對</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span> 疑慮標記</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2C. 交卷成績單與各章節分析 -->
+            <div id="quiz-result" class="hidden space-y-6 fade-in">
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8 space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 text-indigo-600">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900">測驗完成！成績報告</h2>
+                        <p class="text-sm text-slate-500">本次測驗作答結果已自動同步至您的個人錯題本與學習統計</p>
+                    </div>
+
+                    <!-- 核心數據卡片 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-center">
+                        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                            <p class="text-xs text-indigo-600 font-bold">換算總分</p>
+                            <p class="text-3xl font-black text-indigo-700 mt-1"><span id="res-score">0</span> <span class="text-sm font-normal">分</span></p>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                            <p class="text-xs text-emerald-600 font-bold">答對題數</p>
+                            <p class="text-3xl font-black text-emerald-700 mt-1"><span id="res-correct">0</span> <span class="text-sm font-normal">/ <span id="res-total">50</span></span></p>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                            <p class="text-xs text-rose-600 font-bold">答錯 / 未答</p>
+                            <p class="text-3xl font-black text-rose-700 mt-1" id="res-wrong">0</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <p class="text-xs text-slate-500 font-bold">作答耗時</p>
+                            <p class="text-2xl font-bold text-slate-800 mt-1.5 font-mono" id="res-time">00:00</p>
+                        </div>
+                    </div>
+
+                    <!-- 各章節得分表現長條圖 -->
+                    <div class="max-w-3xl mx-auto bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-3">
+                        <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+                            各章節答對率分析
+                        </h4>
+                        <div id="chapter-breakdown-bars" class="space-y-3">
+                            <!-- 動態生成長條圖 -->
+                        </div>
+                    </div>
+
+                    <!-- 操作按鈕 -->
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="resetQuizToSetup()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-xs transition flex items-center gap-2 text-sm">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>重新設定測驗</span>
+                        </button>
+                        <button id="btn-retry-session-wrong" onclick="retrySessionWrongQuestions()" class="hidden px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-xs transition flex items-center gap-2 text-sm">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                            <span>立即重測本次錯題 (<span id="session-wrong-count">0</span>題)</span>
+                        </button>
+                        <button onclick="switchTab('wrong')" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl shadow-xs transition flex items-center gap-2 text-sm">
+                            <i data-lucide="bookmark-x" class="w-4 h-4"></i>
+                            <span>前往錯題複習中心</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 逐題檢討區 -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-900">本次測驗逐題解析檢討</h3>
+                        <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                            <input type="checkbox" id="res-filter-wrong" onchange="renderQuizReview()" class="rounded text-indigo-600">
+                            <span>僅顯示答錯題目</span>
+                        </label>
+                    </div>
+                    <div id="quiz-review-list" class="space-y-4">
+                        <!-- 動態生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             模組 3：錯題複習中心 (Mistake Notebook Mode)
+             ========================================== -->
+        <div id="view-wrong" class="hidden fade-in space-y-5">
+            <!-- 錯題中心標頭與篩選工具列 -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="bookmark-x" class="w-6 h-6 text-rose-500"></i>
+                            錯題複習中心
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">系統自動紀錄測驗中的答錯題目與您當時誤選的選項，協助針對弱點加強記憶</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-wrong-quiz" onclick="startMistakeQuiz()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                            <span>錯題專案重測 (<span id="wrong-total-badge">0</span>題)</span>
+                        </button>
+                        <button id="btn-clear-all-wrong" onclick="confirmClearAllWrong()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center gap-1.5 text-sm">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>清空錯題本</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 章節篩選與排序 -->
+                <div id="wrong-toolbar" class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">章節篩選：</span>
+                        <button onclick="setWrongChapterFilter('all')" id="w-ch-all" class="w-ch-chip px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white">全部錯題</button>
+                        <button onclick="setWrongChapterFilter(3)" id="w-ch-3" class="w-ch-chip px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Ch.3 記憶</button>
+                        <button onclick="setWrongChapterFilter(4)" id="w-ch-4" class="w-ch-chip px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Ch.4 動機涉入</button>
+                        <button onclick="setWrongChapterFilter(5)" id="w-ch-5" class="w-ch-chip px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Ch.5 自我人格</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">排序：</span>
+                        <select id="wrong-sort" onchange="renderWrongList()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 font-medium focus:outline-none">
+                            <option value="count">依錯誤次數 (高→低)</option>
+                            <option value="recent">依最近錯誤時間</option>
+                            <option value="id">依原題號順序</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 空狀態提示 -->
+            <div id="wrong-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-4">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">太棒了！目前沒有錯題紀錄</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">在「線上測驗」中答錯的題目會自動收錄於此。快去挑戰期末考標準 50 題模擬測驗吧！</p>
+                <button onclick="switchTab('quiz')" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition text-sm">
+                    前往線上測驗
+                </button>
+            </div>
+
+            <!-- 錯題卡片列表 -->
+            <div id="wrong-list" class="space-y-4">
+                <!-- 動態生成 -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 自訂確認對話框 Modal -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+            <div class="flex items-center gap-3 text-slate-900">
+                <div class="p-2.5 rounded-xl bg-amber-100 text-amber-600">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold">確認操作</h3>
+            </div>
+            <p id="modal-msg" class="text-sm text-slate-600 leading-relaxed">確定要執行此操作嗎？</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition">取消</button>
+                <button id="modal-confirm" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            1151 消費者行為期末考試參考資料（第 3 章、第 4 章、第 5 章，共 110 題） • 學習紀錄自動儲存於本機瀏覽器
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         完整 110 題題庫與應用程式核心腳本
+         ========================================== -->
+    <script>
+        const CHAPTER_META = {
+            3: { short: "Ch.3 記憶與知識", full: "第 3 章：記憶與消費者知識" },
+            4: { short: "Ch.4 動機、涉入與價值觀", full: "第 4 章：動機、涉入與價值觀" },
+            5: { short: "Ch.5 自我概念、人格與生活型態", full: "第 5 章：自我概念、人格與生活型態" }
+        };
+
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        // 完整收錄 PDF 全部 110 題題幹、選項、標準解答與核心觀念解析
+        const QUESTION_BANK = [
+            // ================= 第 3 章：記憶與消費者知識 (Q1 ~ Q30) =================
+            { id: 1, ch: 3, q: "下列何者最符合「感官記憶」的特性?", options: ["儲存時間長且容量無限制", "儲存消費者感官接收的資訊,通常只能維持數秒", "儲存所有品牌知識與購物經驗", "主要儲存抽象概念與語意知識"], ans: 1, exp: "感官記憶（Sensory Memory）接收來自視覺、聽覺等感官的原始刺激，保留時間極短（通常僅數毫秒至數秒）。" },
+            { id: 2, ch: 3, q: "外送員打電話給小華說:「您的取件碼是8573。」小華掛掉電話後嘴裡一直唸著「8573、8573」,就怕一分神、或號碼太長就會立刻忘記。這說明了「短期記憶」的什麼特色?", options: ["容量沒有限制,可以永久保存", "儲存容量有限,且停留時間很短", "專門用來儲存童年的回憶", "不需要注意,大腦就會自動記一輩子"], ans: 1, exp: "短期記憶容量有限（約 7±2 個意元）且停留時間短（約 15~30 秒），需透過覆誦維持。" },
+            { id: 3, ch: 3, q: "下列何者屬於「語意記憶」?", options: ["第一次畢業典禮的回憶", "第一次出國旅行的經驗", "對跑車具有速度快、性能佳的概念", "第一次購買手機的過程"], ans: 2, exp: "語意記憶（Semantic Memory）儲存對事物、品牌或產品的一般性事實與概念知識，無關特定個人經歷時間。" },
+            { id: 4, ch: 3, q: "消費者回想第一次約會、婚禮或畢業典禮的經歷,屬於下列何種記憶?", options: ["感官記憶", "短期記憶", "語意記憶", "事件記憶"], ans: 3, exp: "事件記憶（Episodic Memory，又稱情節記憶）儲存個人親身經歷、帶有特定時間與地點情境的回憶。" },
+            { id: 5, ch: 3, q: "小翁在電視上看到一則超洗腦的廣告台詞,大腦先把這句話轉成自己懂的意思(步驟一),接著存進腦海的長期記憶區(步驟二),過了一個月去超商時,看到商品立刻想起來這句台詞(步驟三)。請問這個記憶的過程依序為何?", options: ["提取→編碼→儲存", "儲存→提取→編碼", "編碼→儲存→提取", "提取→儲存→編碼"], ans: 2, exp: "記憶的三個基本歷程依序為：編碼（Encoding，轉化意義）→ 儲存（Storage，保留記憶）→ 提取（Retrieval，喚出使用）。" },
+            { id: 6, ch: 3, q: "某家科技大廠推出了一款新型智慧手錶。如果想讓消費者最快理解、並在腦海中記住(順利完成記憶編碼)這款新產品,以下哪一種操作最有效?", options: ["用大量抽象、一般人聽不懂的工程專有名詞來解釋", "介紹一些跟普通人日常行車、運動完全無關的功能", "告訴消費者這款手錶就像「升級版的悠遊卡」,只要嗶一下就能坐捷運", "介紹一個大家都沒有聽過、也完全沒有生活經驗的全新科技概念"], ans: 2, exp: "將新資訊與消費者既有的熟悉知識（如悠遊卡）連結類比，最有助於記憶編碼。" },
+            { id: 7, ch: 3, q: "在消費者的長期記憶中,資訊並不是孤立存在的。關於「記憶聯結網絡」的概念,下列哪一個日常現象最能說明?", options: ["記住一組電話號碼,完全不會影響你記住另一組號碼", "大腦裡的記憶都是像日記一樣,嚴格按照時間一條一條排好", "腦海中的知識就像一張蜘蛛網,一個品牌(節點)會連接著許多相關的特色或印象", "我們對舊品牌的印象,跟新品牌的知識絕對不可能產生任何關聯"], ans: 2, exp: "聯結網絡模式（Associative Network）認為長期記憶是由節點（概念/品牌）與連線（關聯強度）交織而成的網狀結構。" },
+            { id: 8, ch: 3, q: "當想到「咖啡」便聯想到「雀巢」、「美式咖啡」、「咖啡豆」,此現象稱為:", options: ["記憶睡眠效果", "擴散啟動", "後向干擾", "前向干擾"], ans: 1, exp: "擴散啟動（Spreading Activation）是指當網絡中某個節點被喚起時，能量會沿著連線擴散並啟動相關聯的其他節點。" },
+            { id: 9, ch: 3, q: "巷口的飲料店想讓消費者在口渴時,第一時間就從大腦裡「想起來(提取)」這家店。請問店家採取下列哪一種做法最有幫助?", options: ["把招牌和店名設計得非常熟悉、親切好記", "讓廣告內容跟別人一模一樣,毫無特色", "刻意取一個非常拗口、難唸的英文名字", "菜單上完全不放圖片,只放密密麻麻的文字"], ans: 0, exp: "提高資訊的熟悉度、顯著度與視覺圖片線索，能大幅提升消費者提取記憶的機率。" },
+            { id: 10, ch: 3, q: "消費者因先前使用某品牌手機的良好經驗,而不容易接受其他品牌,屬於:", options: ["後向干擾", "前向干擾", "記憶睡眠效果", "擴散啟動"], ans: 1, exp: "前向干擾（Proactive Interference）是指先前的舊記憶或經驗阻礙了對新資訊或新品牌的學習與接受。" },
+            { id: 11, ch: 3, q: "下述哪一種消費者記憶容量最有限?", options: ["感官記憶", "短期記憶", "長期記憶", "語意記憶"], ans: 1, exp: "短期記憶（工作記憶）容量最為有限，一次僅能處理約 5 至 9 個資訊意元。" },
+            { id: 12, ch: 3, q: "消費者將新資訊和腦中原有的知識加以整合與儲存,此為", options: ["記憶編碼", "記憶儲存", "記憶提取", "記憶喚出"], ans: 0, exp: "記憶編碼是指個體賦予外來刺激意義，並與既有知識結構進行整合的過程。" },
+            { id: 13, ch: 3, q: "經過____過程之後,形狀和顏色具有感官意義。", options: ["記憶編碼", "記憶儲存", "記憶提取", "記憶喚出"], ans: 0, exp: "原始的形狀與顏色屬於感官刺激，必須經過編碼賦予意義後才會被大腦理解。" },
+            { id: 14, ch: 3, q: "以下何者不是影響記憶提取的因素?", options: ["年齡", "性別", "資訊顯著性", "傳播環境"], ans: 1, exp: "影響記憶提取的因素包含生理年齡、資訊顯著性、傳播環境與提取線索等，性別並非影響記憶提取的因素。" },
+            { id: 15, ch: 3, q: "消費者對於產品資訊有所遺忘,主要原因來源為", options: ["因時間而淡忘", "因前向干擾", "因後向干擾", "以上皆是"], ans: 3, exp: "遺忘的主要原因包含時間消逝（痕跡衰退）、前向干擾以及後向干擾。" },
+            { id: 16, ch: 3, q: "下列何者不是增進記憶提取的因素?", options: ["資訊熟悉度", "資訊顯著度", "資訊邏輯性", "資訊位置性"], ans: 3, exp: "增進記憶提取的因素包括資訊熟悉度、顯著度、邏輯性、圖片與提取線索等，「資訊位置性」並非提取增進因素。" },
+            { id: 17, ch: 3, q: "下列何者是消費者知識的來源?", options: ["親身經驗", "廠商提供的資訊", "人際口碑", "以上皆是"], ans: 3, exp: "消費者的產品與市場知識可透過親身使用經驗、商業廣告資訊及人際口碑交流累積而來。" },
+            { id: 18, ch: 3, q: "「如果店員態度不佳便投訴」屬於下列哪一種知識?", options: ["一般知識", "程序知識", "產品知識", "服務知識"], ans: 1, exp: "程序知識（Procedural Knowledge）是指關於「如何執行某項行動或步驟（If...Then...）」的知識。" },
+            { id: 19, ch: 3, q: "消費者購買產品時考量的特性是屬於哪一構面的產品知識?", options: ["產品了解", "產品專用詞語", "產品屬性", "產品態度"], ans: 2, exp: "產品屬性（Product Attributes）是指消費者評估產品時所考量的各項功能、規格與特徵。" },
+            { id: 20, ch: 3, q: "消費者對產品知識的自信程度屬於哪一類型的產品知識?", options: ["主觀知識", "客觀知識", "經驗知識", "程序知識"], ans: 0, exp: "主觀知識（Subjective Knowledge）反映消費者自認為對該產品了解多少、有多大自信；客觀知識則是實際儲存於記憶中的正確資訊。" },
+            { id: 21, ch: 3, q: "感官記憶必須通過何者才將訊息轉換為短期記憶?", options: ["感官門檻", "注意門檻", "知覺門檻", "刺激"], ans: 1, exp: "感官記憶中的海量刺激必須獲得消費者的「注意（Attention）」，才能進入短期記憶進一步處理。" },
+            { id: 22, ch: 3, q: "記憶系統中的哪一儲存區負責儲存正在處理中的資訊,所存放的資料量和記憶時間皆有限?", options: ["長期記憶", "注意力", "短期記憶", "感官記憶"], ans: 2, exp: "短期記憶又稱「工作記憶（Working Memory）」，負責暫存並處理當下正在思考的資訊。" },
+            { id: 23, ch: 3, q: "記憶的過程中,哪一步驟系統化地將資訊或知識分門別類?", options: ["注意", "編碼", "儲存", "提取"], ans: 1, exp: "在編碼階段，大腦會將接收到的資訊加以組織並分門別類，以便歸檔至長期記憶中。" },
+            { id: 24, ch: 3, q: "「某個東西是什麼」的概略性知識是屬於何種記憶類型?", options: ["程序記憶", "感官記憶", "情節記憶", "語意記憶"], ans: 3, exp: "語意記憶儲存客觀事實、定義與「某個東西是什麼」的陳述性概念知識。" },
+            { id: 25, ch: 3, q: "騎腳踏車、游泳、開車等須經實際練習才記得的記憶是屬於何種記憶類型?", options: ["情節記憶", "語意記憶", "程序記憶", "感官記憶"], ans: 2, exp: "程序記憶（Procedural Memory）儲存動作技能與操作步驟，需透過反覆身體練習形成。" },
+            { id: 26, ch: 3, q: "下列何者是指之前的知識干擾了新知識的學習與記憶?", options: ["前向干擾", "後向干擾", "外在干擾", "內在干擾"], ans: 0, exp: "前向干擾（Proactive Interference）：舊資訊（前）干擾新資訊（後）的記憶。" },
+            { id: 27, ch: 3, q: "市場上有許多後進品牌打著跟先佔品牌相似訴求的廣告,讓消費者難以明確區分其中的差異。此為透過何種方法來干擾消費者的記憶?", options: ["前向干擾", "刺激類化", "月暈效果", "後向干擾"], ans: 1, exp: "刺激類化（Stimulus Generalization）是指後進品牌模仿領導品牌的包裝或廣告訴求，讓消費者將對先佔品牌的印象轉移過來。" },
+            { id: 28, ch: 3, q: "某瘦身廣告在電台播出電話號碼 0800459459 隨後唸出「0800瘦有久瘦有久」,用到何種原理讓聽眾記住他們的電話號碼?", options: ["意元", "基模", "腳本", "語意網絡"], ans: 0, exp: "意元集組（Chunking）是將零散的數字（459）整合成有意義的諧音單位（瘦有久），以擴增短期記憶容量。" },
+            { id: 29, ch: 3, q: "以下何者並非遺忘的原因?", options: ["在短期記憶庫的材料未被送到長期記憶庫裡", "缺乏提取的線索", "情緒因素阻礙提取", "長期記憶庫容量有限"], ans: 3, exp: "長期記憶庫的容量近乎無限且可永久保存，因此「容量有限」並非遺忘的原因。" },
+            { id: 30, ch: 3, q: "以下何者是短期記憶系統的最佳敘述?", options: ["有限容量、語音模式、系列搜尋", "無限容量、主動接收、次意識處理", "無限容量、被動接收、次意識處理", "有限容量、語意模式、明意識處理"], ans: 0, exp: "短期記憶具有容量有限（7±2）、偏重語音編碼模式以及採取系列搜尋（逐一檢索）的特徵。" },
+
+            // ================= 第 4 章：動機、涉入與價值觀 (Q31 ~ Q70) =================
+            { id: 31, ch: 4, q: "下午三點,正在上班的小明突然覺得肚子好餓、全身無力,這股飢餓感催促著他立刻站起身,走到茶水間拿餅乾來吃。請問這種「喚起身體能量,並引導人去吃東西」的內在狀態稱之為什麼?", options: ["持久評價", "長期記憶", "動機", "廣告涉入"], ans: 2, exp: "動機（Motivation）是喚起個體能量並引導行為朝向特定目標以滿足需求的內在驅動狀態。" },
+            { id: 32, ch: 4, q: "消費者因口渴而購買飲料,主要是受到哪一類動機的影響?", options: ["心理動機", "生理動機", "自我表達動機", "模仿動機"], ans: 1, exp: "飢餓、口渴、睡眠等維持生命基本運作的需求屬於生理動機（Biogenic Needs）。" },
+            { id: 33, ch: 4, q: "消費者購買奢侈品時,表面上表示是因為品質好,實際上可能是為了展現地位。此例最能說明:", options: ["消費者只有生理動機", "動機可能分為有意識與無意識", "所有購買行為都是理性的", "負面動機一定強於正面動機"], ans: 1, exp: "消費者可能清楚意識到表面理由（顯性動機），但深層的社會地位需求則屬於潛意識或隱性動機。" },
+            { id: 34, ch: 4, q: "消費者因擔心蛀牙而購買潔牙產品,主要屬於哪一種動機?", options: ["正面動機", "負面動機", "探索動機", "結盟動機"], ans: 1, exp: "負面動機（Negative Motivation）是為了避免、預防或消除不愉快的結果（如蛀牙、生病）。" },
+            { id: 35, ch: 4, q: "走在街上,有許多因素會突然勾起我們的購買動機。請問下列哪一個因素,最不可能是動機喚起因素?", options: ["肚子突然咕嚕嚕叫", "突然想到明天是媽媽生日", "走著走著天空突然下大雨", "大腦裡長期記憶容量的大小"], ans: 3, exp: "生理狀態（飢餓）、認知聯想（媽媽生日）與環境刺激（下雨）皆會喚起動機，長期記憶容量大小則無關。" },
+            { id: 36, ch: 4, q: "消費者想要出國旅遊,也想購買汽車,但因預算有限只能選擇其中一項。此情況屬於:", options: ["雙趨動機衝突", "雙避動機衝突", "趨避動機衝突", "自我防衛衝突"], ans: 0, exp: "雙趨衝突（Approach-Approach Conflict）：兩個目標都極具吸引力，但受限於資源只能二選一。" },
+            { id: 37, ch: 4, q: "消費者想享用精緻美食,卻又擔心變胖,屬於哪一種動機衝突?", options: ["雙趨動機衝突", "雙避動機衝突", "趨避動機衝突", "分類動機衝突"], ans: 2, exp: "趨避衝突（Approach-Avoidance Conflict）：單一消費標的同時兼具正面吸引力與負面代價。" },
+            { id: 38, ch: 4, q: "根據馬斯洛需要階層理論,五種需要由低至高的正確順序為何?", options: ["安全需要→生理需要→自尊需要→歸屬需要→自我實現", "生理需要→安全需要→愛與歸屬需要→自尊需要→自我實現", "生理需要→愛與歸屬需要→安全需要→自我實現→自尊需要", "自我實現→自尊需要→愛與歸屬需要→安全需要→生理需要"], ans: 1, exp: "馬斯洛需要階層由低至高依序為：生理 → 安全 → 愛與歸屬（社會） → 自尊 → 自我實現。" },
+            { id: 39, ch: 4, q: "消費者在突然下起大雨時,即使雨傘價格較高或品質較差,仍決定購買。這主要反映哪一種消費價值?", options: ["功能價值", "社會價值", "新奇價值", "情境價值"], ans: 3, exp: "情境價值（Conditional Value）是指在特定時間、地點或突發情境（如突然下大雨）下所產生的效用價值。" },
+            { id: 40, ch: 4, q: "下列何種情況最可能使消費者產生較高的購買情境涉入?", options: ["購買價格低廉且每天使用的衛生紙", "依照習慣購買固定品牌的飲料", "為重要長輩挑選生日禮物", "隨手拿取結帳櫃檯旁的糖果"], ans: 2, exp: "為重要對象挑選禮物因具備高度社交風險與象徵意義，會大幅提升當下的購買情境涉入。" },
+            { id: 41, ch: 4, q: "促使人們朝向某個目標前進的一股內在動力,稱為", options: ["動力", "動機", "驅力", "本能"], ans: 1, exp: "動機（Motivation）是引發、維持並導引個體朝向特定目標行動的內在動力。" },
+            { id: 42, ch: 4, q: "肚子餓想吃東西、口渴想喝水,是屬於", options: ["動機", "驅力", "本能", "目標"], ans: 1, exp: "驅力（Drive）是指生理需求未被滿足時所產生的內在緊張或不適狀態（如飢餓感、口渴感）。" },
+            { id: 43, ch: 4, q: "飢餓及口渴促使人類去尋找食物以滿足生理需求,這是何種推力所驅使?", options: ["驅力", "動力", "目標", "本能"], ans: 0, exp: "生理匱乏產生的內在「驅力」會推動個體採取行動以降低緊張並恢復生理平衡。" },
+            { id: 44, ch: 4, q: "因降低緊張而產生的動力,此為何種理論?", options: ["驅力理論", "期望理論", "歸因理論", "雙因子理論"], ans: 0, exp: "驅力理論（Drive Theory）強調行為是為了消除生理需求未滿足所帶來的緊張感（推力）。" },
+            { id: 45, ch: 4, q: "因正向誘因而產生動力,此為何種理論?", options: ["驅力理論", "期望理論", "歸因理論", "雙因子理論"], ans: 1, exp: "期望理論（Expectancy Theory）認為行為受到外界正向結果與誘因的吸引（拉力）所激發。" },
+            { id: 46, ch: 4, q: "根據期望理論,可以透過何種方式來引發消費者的問題查覺與購買動機?", options: ["例行匱乏", "未被滿足", "實際狀況下降", "理想狀況提升"], ans: 3, exp: "廣告常透過展示更美好的生活型態來「提升消費者的理想狀況」，拉大與實際狀況的落差以喚起需求。" },
+            { id: 47, ch: 4, q: "根據馬斯洛的需求層級理論,由最低層級到最高層級分別為 甲.自尊需求 乙.社會需求 丙.生理需求 丁.自我實現需求 戊.安全需求", options: ["甲乙丁丙戊", "丙戊乙甲丁", "丙乙戊丁甲", "丁甲乙戊丙"], ans: 1, exp: "正確順序為：丙(生理) → 戊(安全) → 乙(社會) → 甲(自尊) → 丁(自我實現)。" },
+            { id: 48, ch: 4, q: "與朋友聚餐、參加社區聚會、與家人出遊等,是屬於馬斯洛需求層級理論中的何種需求?", options: ["生理需求", "社會需求", "自尊需求", "自我實現需求"], ans: 1, exp: "人際互動、友情、親情與團體歸屬感屬於社會需求（愛與歸屬需求）。" },
+            { id: 49, ch: 4, q: "購買保險產品是為了滿足馬斯洛需求層級理論中的何種需求?", options: ["生理需求", "社會需求", "安全需求", "自我實現需求"], ans: 2, exp: "保險、防盜設備與醫療保障皆是為了降低未來風險，滿足安全需求。" },
+            { id: 50, ch: 4, q: "越來越多人追求極限運動,挑戰自我及人生極限,此為滿足馬斯洛需求層級理論中的何種需求?", options: ["自我實現需求", "自尊需求", "生理需求", "安全需求"], ans: 0, exp: "超越自我、發揮最大潛能與追求巔峰體驗屬於最高層次的自我實現需求。" },
+            { id: 51, ch: 4, q: "哪個理論強調造成需求滿足與不滿足的因素是不同的?", options: ["馬斯洛的需求層級理論", "莫瑞的心理基因需求", "赫茲伯格的雙因子理論", "歸因理論"], ans: 2, exp: "赫茲伯格（Herzberg）的雙因子理論將影響因素區分為「保健因素」與「激勵因素」。" },
+            { id: 52, ch: 4, q: "一項產品中,某些因素若缺乏或表現不佳,會造成不滿,但有了這些因素卻不會帶來滿意,稱為____;而能夠帶來滿意的因素稱為____。", options: ["不滿因素、激勵因素", "保健因素、滿意因素", "需求因素、滿足因素", "保健因素、激勵因素"], ans: 3, exp: "保健因素（Hygiene Factors）僅能消除不滿；激勵因素（Motivators）才能真正創造顧客滿意與驚喜。" },
+            { id: 53, ch: 4, q: "動機有正向、負向之分,正向動機會讓我們接近或接納某些人事物以得到正面結果,這種行為稱為", options: ["正增強", "趨近", "正向落差", "正面價值"], ans: 1, exp: "正向動機引發追求理想目標的「趨近（Approach）」行為。" },
+            { id: 54, ch: 4, q: "動機有正向、負向之分,負面動機讓我們逃離某些人事物以免除負向結果,這種行為稱為", options: ["逃避", "趨避", "負面落差", "衝突"], ans: 0, exp: "負面動機引發遠離威脅或風險的「逃避（Avoidance）」行為。" },
+            { id: 55, ch: 4, q: "消費者必須在兩種喜好的選擇間做選擇,這種「魚與熊掌難以兼得」的情況是屬於何種類型的動機衝突?", options: ["雙避衝突", "趨避衝突", "雙趨衝突", "以上皆是"], ans: 2, exp: "「魚與熊掌難以兼得」正是兩個正向目標互相競爭的雙趨衝突（Approach-Approach）。" },
+            { id: 56, ch: 4, q: "消費者渴望得到的商品和服務可能也會附帶負面後果,例如想吃大餐又不想變胖,這種「既期待又怕受傷害」的情況是屬於何種類型的動機衝突?", options: ["雙避衝突", "趨避衝突", "雙趨衝突", "以上皆是"], ans: 1, exp: "「既期待又怕受傷害」是同一目標兼具好處與壞處的趨避衝突（Approach-Avoidance）。" },
+            { id: 57, ch: 4, q: "當消費者面對兩個都不喜歡卻必須從中擇一的選擇,例如生病不想吃藥也不想打針,此種讓人「進退維谷、兩害相權取其輕」的情況稱為何種類型的動機衝突?", options: ["雙避衝突", "趨避衝突", "雙趨衝突", "以上皆是"], ans: 0, exp: "「兩害相權取其輕」是兩個負面選項必須擇一的雙避衝突（Avoidance-Avoidance）。" },
+            { id: 58, ch: 4, q: "消費者涉入的類型有兩種劃分方式,一種是依據涉入的標的物,另一種是依據涉入引發的內在反應。請問以下哪些消費者涉入是屬於前者的類型? 甲.產品涉入 乙.情感涉入 丙.認知涉入 丁.訊息涉入 戊.購買涉入", options: ["甲乙丙", "乙丙丁", "甲丙戊", "甲丁戊"], ans: 3, exp: "依據「涉入標的物」分為：產品涉入（甲）、訊息/廣告涉入（丁）、購買情境涉入（戊）；乙與丙屬於內在反應。" },
+            { id: 59, ch: 4, q: "喜歡 3C產品的消費者,積極地收集3C產品的最新資訊,也到處參加資訊展或新產品發表會,對3C產品訊息的動態非常關心。這種人對於何種類型的消費者涉入程度相當高?", options: ["產品涉入", "購買涉入", "情感涉入", "認知涉入"], ans: 0, exp: "對特定產品類別長期抱持高度興趣與熱情，屬於高「產品涉入（Product Involvement）」。" },
+            { id: 60, ch: 4, q: "情人節上街為戀人精心挑選一份充滿愛意的情人節禮物,此種情況說明何種類型的消費者涉入程度相當高?", options: ["訊息涉入", "購買涉入", "產品涉入", "認知涉入"], ans: 1, exp: "因特定購買情境（情人節送禮）而高度用心挑選，屬於高「購買涉入（Purchase Involvement）」。" },
+            { id: 61, ch: 4, q: "對行銷推廣活動不太重視,甚至視而不見,對於資訊只採簡單處理的方式,此為何種類型的消費者涉入程度較低?", options: ["產品涉入", "購買涉入", "訊息涉入", "認知涉入"], ans: 2, exp: "對廣告或促銷訊息的關注與處理意願低，代表「訊息涉入（Message Involvement）」程度低。" },
+            { id: 62, ch: 4, q: "企業讓消費者得以透過網路或手機參與促銷活動,目的在於提高消費者哪一類型的涉入程度?", options: ["情感涉入", "產品涉入", "購買涉入", "訊息涉入"], ans: 2, exp: "透過互動促銷活動吸引消費者參與購買過程，有助於提升當下的購買涉入。" },
+            { id: 63, ch: 4, q: "消費者對於行銷訊息的興趣與處理程度稱為____;而消費者對於資訊的注意、理解、記憶等方面的程度稱為____。", options: ["產品涉入、認知涉入", "購買涉入、訊息涉入", "訊息涉入、購買涉入", "訊息涉入、認知涉入"], ans: 3, exp: "前者為對行銷溝通內容的「訊息涉入」，後者為大腦資訊處理深度的「認知涉入」。" },
+            { id: 64, ch: 4, q: "消費者在購買前反覆的詢問有關產品的價格、用途、性能、材質、內容物等產品資訊,此消費者具有高程度的何種消費者涉入類型?", options: ["訊息涉入", "認知涉入", "購買涉入", "產品涉入"], ans: 3, exp: "針對產品本身規格、材質與性能進行深度評估，展現高度的產品涉入。" },
+            { id: 65, ch: 4, q: "下列何者屬於消費者涉入程度影響因素中的情境特性? 甲.需求 乙.購買環境 丙.重要性 丁.使用風險 戊.時間壓力 己.使用場合與時機 庚.象徵意義", options: ["甲丁戊", "丙己庚", "乙戊己", "乙丁戊己"], ans: 2, exp: "情境特性包含購買環境（乙）、時間壓力（戊）、使用場合與時機（己）；其餘多屬產品或個人因素。" },
+            { id: 66, ch: 4, q: "消費價值觀理論分為哪些構面? 甲.功能價值 乙.人生價值 丙.社會價值 丁.情感價值 戊.嘗新價值 己.需求價值 庚.情境價值", options: ["甲乙丁戊", "甲丙丁戊庚", "甲丙丁己庚", "甲乙丙丁庚"], ans: 1, exp: "Sheth 等人提出的消費價值五大構面為：功能價值(甲)、社會價值(丙)、情感價值(丁)、嘗新價值(戊)、情境價值(庚)。" },
+            { id: 67, ch: 4, q: "許多企業為了提升企業形象,而提供社會贊助或參與社會公益,主要是受到消費價值觀中哪一構面的影響?", options: ["社會價值", "情感價值", "功能價值", "嘗新價值"], ans: 0, exp: "社會價值（Social Value）涉及產品或企業與特定社會群體形象、公益認同的連結。" },
+            { id: 68, ch: 4, q: "「搶先上市」和「嘗鮮價」主要是針對消費價值觀中的那一構面來影響消費者的選擇?", options: ["功能價值", "社會價值", "情境價值", "嘗新價值"], ans: 3, exp: "嘗新價值（Epistemic Value）滿足消費者追求新鮮感、好奇心與變化的渴望。" },
+            { id: 69, ch: 4, q: "一家知名餐廳大排長龍需要等候兩個小時,另一家沒有名氣但人煙稀少,不需要等候,願意等候的消費者選擇了第一家知名餐廳,而不願意等候的消費者則選擇了第二家沒有名氣的餐廳。此種現象是受到消費價值觀中的哪一構面所影響?", options: ["功能價值", "社會價值", "嘗新價值", "情境價值"], ans: 1, exp: "知名餐廳代表的口碑名氣與社會從眾認同屬於「社會價值」的考量。" },
+            { id: 70, ch: 4, q: "消費者以財富為中心,相信財物是快樂的最佳來源,對於能提高物質生活的產品、推陳出新的消費科技產品等相當留意,也比較勇於購買。此種消費者抱持何種價值觀?", options: ["情感價值觀", "嘗新價值觀", "物質價值觀", "社會價值觀"], ans: 2, exp: "物質主義價值觀（Materialism）將擁有財物視為人生幸福與成功的核心指標。" },
+
+            // ================= 第 5 章：自我概念、人格與生活型態 (Q71 ~ Q110) =================
+            { id: 71, ch: 5, q: "小光深夜在房間寫日記,回想自己的個性、外表、優缺點,並在心裡對自己說:「我雖然有點內向,但很有耐心,是個值得信賴的朋友。」下列哪一項最符合小光這種「自我概念」形成的定義?", options: ["個體面對相似情境時的固定行為反應", "個體對自身特性的看法,以及對這些特性所持有的評價", "消費者對品牌所賦予的人性特質", "消費者使用產品後產生的情緒反應"], ans: 1, exp: "自我概念（Self-Concept）是指個人對自己身心特質的整體認知與主觀評價。" },
+            { id: 72, ch: 5, q: "小柯買東西前一定會上網比價三小時,他在心裡跟自己說:「我本來就是一個做事謹慎、買東西重視性價比的人。」請問這符合小華自我概念中的哪一個層面?", options: ["真實我", "理想我", "社會我", "延伸我"], ans: 0, exp: "真實我（Actual Self）是指個體對自己目前實際具備特質的客觀認知。" },
+            { id: 73, ch: 5, q: "消費者希望自己成為一位有品味、具自信的人,這種看法屬於:", options: ["真實我", "理想我", "社會我", "主格我"], ans: 1, exp: "理想我（Ideal Self）是指個體渴望成為的樣子或追求的自我標準。" },
+            { id: 74, ch: 5, q: "小吳本來不知道自己幽不幽默。但最近跟大家聊天講笑話時,發現身邊的朋友都笑得很開心、還一直稱讚他好笑,小明這才驚覺:「原來我是一個幽默的人啊!」這屬於哪種自我形成方式?", options: ["自我評價", "反射評估", "社會分類", "自我防衛"], ans: 1, exp: "反射評估（Reflected Appraisal，鏡中之我）是透過觀察他人對自己的反應與評價來認識自己。" },
+            { id: 75, ch: 5, q: "消費者認為自己的汽車、收藏品或名牌包可以代表個人的特色與身分,這最能說明:", options: ["社會比較", "認知需求", "延伸我", "生理反應"], ans: 2, exp: "延伸我（Extended Self）是指消費者將外在擁有物（如名車、收藏品）視為自我身分的一部分。" },
+            { id: 76, ch: 5, q: "文青網美小美在挑選藍牙耳機時,立刻選了充滿設計感、強調生活質感的品牌,因為她覺得這個耳機的氣質跟她自己給人的感覺一模一樣。這個現象在消費者行為中稱為什麼?", options: ["自我監控", "自我一致性", "社會比較", "情感認知"], ans: 1, exp: "自我一致性（Self-Congruity）是指消費者傾向購買品牌形象與自身自我概念相符的產品。" },
+            { id: 77, ch: 5, q: "半夜一點,小明明明知道明天要早起開會,但看到 YouTube 跳出罪惡的炸雞吃播,他大腦有個聲音大喊:「管他的!現在快樂最重要!」於是立刻拿起手機點了深夜外送。這個追求立即滿足的聲音是:", options: ["本我", "自我", "超我", "社會我"], ans: 0, exp: "佛洛伊德理論中的「本我（Id）」遵循「快樂原則」，追求本能衝動與即時滿足。" },
+            { id: 78, ch: 5, q: "下列何者是「高自我監控者」較可能具有的消費特性?", options: ["主要依據內在價值選擇產品", "不在意他人如何看待自己的購買行為", "重視產品外觀、包裝及象徵性", "在不同社會情境中的表現高度一致"], ans: 2, exp: "高自我監控者對他人目光與社交場合高度敏感，因此特別重視產品的外觀、品牌象徵性與形象。" },
+            { id: 79, ch: 5, q: "下列何者不是品牌個性五大構面?", options: ["純真", "刺激", "稱職", "節儉"], ans: 3, exp: "Aaker 品牌個性五大構面為：純真、刺激、稱職（能力）、教養（精緻）、粗獷，不包含「節儉」。" },
+            { id: 80, ch: 5, q: "消費者因餐廳服務人員的服務態度良好而感到開心,並決定給予小費,屬於何種消費情感反應?", options: ["認知反應", "生理反應", "表達反應", "行動反應"], ans: 3, exp: "因情緒感受而實際做出給予小費、再購或推薦的具體行為，屬於行動反應（Behavioral Response）。" },
+            { id: 81, ch: 5, q: "一個人獨特的心理特性,這種特性使得一個人在面對某個事件或情境時,出現一致的反應,此指", options: ["興趣", "人格", "知覺", "自我"], ans: 1, exp: "人格（Personality）是指個體內在獨特且相對穩定的心理特質，決定了對環境的一致反應模式。" },
+            { id: 82, ch: 5, q: "下列何者非人格具有的特性?", options: ["穩定性", "獨特性", "親和性", "可變性"], ans: 2, exp: "人格的三大基本特性為：獨特性、穩定性（一致性）與可變性；「親和性」是五大人格特質之一。" },
+            { id: 83, ch: 5, q: "人格特質是由多樣的心理特性組成,而導致人與人之間在性格方面的差異,這是指人格具有哪一特性?", options: ["親和性", "可變性", "獨特性", "穩定性"], ans: 2, exp: "每個人都有與眾不同的特質組合，即人格的「獨特性」。" },
+            { id: 84, ch: 5, q: "「江山易改,本性難移」,是在說明人格具有哪一特性?", options: ["穩定性", "獨特性", "可變性", "親和性"], ans: 0, exp: "人格特質在一段時間內不易輕易改變，展現出「穩定性」。" },
+            { id: 85, ch: 5, q: "人格雖然具有穩定且持續的特性,但是經過時空推移、環境變遷、學習效果,人格會漸漸地轉變,此在說明人格具有哪一特性?", options: ["獨特性", "穩定性", "親和性", "可變性"], ans: 3, exp: "經歷重大人生事件或長期環境學習後，人格仍可能逐步調整，稱為「可變性」。" },
+            { id: 86, ch: 5, q: "依據佛洛伊德學派理論,人格分為三部分,以下何者為非?", options: ["本我", "他我", "超我", "自我"], ans: 1, exp: "佛洛伊德心理分析理論將人格結構分為本我（Id）、自我（Ego）與超我（Superego），無「他我」。" },
+            { id: 87, ch: 5, q: "依據佛洛伊德學派理論,哪一部分的人格是與生俱來的,由人類的基本需求構成,例如飢餓、憤怒、性慾等?", options: ["超我", "自我", "本我", "他我"], ans: 2, exp: "本我（Id）是與生俱來的原始衝動與生理本能儲存庫。" },
+            { id: 88, ch: 5, q: "根據佛洛伊德學派理論,「只要我喜歡,有什麼不可以」是屬於哪一種人格心態?", options: ["自我", "他我", "超我", "本我"], ans: 3, exp: "不受道德與現實拘束、只求自我快樂滿足，正是「本我」的寫照。" },
+            { id: 89, ch: 5, q: "依據佛洛伊德學派理論,哪一部分的人格是人格結構中守門員的角色,是長期接受社會文化及道德規範的教養而逐漸內化形成的?", options: ["超我", "自我", "他我", "本我"], ans: 0, exp: "超我（Superego）代表內化的社會道德規範與理想標準，扮演道德守門員角色。" },
+            { id: 90, ch: 5, q: "依據佛洛伊德學派理論,超我由兩部分形成,有一部分要求自身行為符合自己的理想標準,也就是「我該做什麼」,此為超我中的哪一部分?", options: ["良知", "社會規範", "自我理想", "本能"], ans: 2, exp: "自我理想（Ego Ideal）引導個體追求正向成就與道德高標（「我該做什麼」）。" },
+            { id: 91, ch: 5, q: "依據佛洛伊德學派理論,超我由兩部分形成,有一部分要是規範自身行為,免於犯錯,也就是「我不該作什麼」,此屬於超我中的哪一部分?", options: ["自我理想", "良知", "本能", "本我"], ans: 1, exp: "良知（Conscience）透過罪惡感懲罰不當行為，規範「我不該做什麼」。" },
+            { id: 92, ch: 5, q: "依據佛洛伊德學派理論,人格中的哪一部分處於中間位置,遵循現實原則,會延宕、限制本我需求以符合社會現實要求?", options: ["超我", "本我", "他我", "自我"], ans: 3, exp: "自我（Ego）遵循「現實原則」，在「本我」的慾望與「超我」的規範之間進行協調。" },
+            { id: 93, ch: 5, q: "人們會產生自我防衛機制來避免或減低因挫折而生的焦慮,自我防衛機制主要有以下哪些? 甲.合理化 乙.衝突 丙.尋求認同 丁.補償作用 戊.刺激 己.投射作用 庚.壓抑 辛.涉入", options: ["甲乙丁戊", "乙丙庚辛", "甲丙丁己庚", "乙丙丁戊辛"], ans: 2, exp: "常見的自我防衛機制包含：合理化(甲)、尋求認同(丙)、補償作用(丁)、投射作用(己)、壓抑(庚)。" },
+            { id: 94, ch: 5, q: "應付社會環境的行為方式而形成的人格中,表現出個人對焦慮的無助感,由於需要愛、認同、讚賞等情感,因此追求他人的關懷,順從且依賴他人;在個性上較謙虛、忍讓、具同理心;面對衝突可能會採取委屈求全的態度。此為何種導向的人際傾向?", options: ["順從導向", "侵略導向", "疏離導向", "消費導向"], ans: 0, exp: "霍妮（Horney）CAD 理論中的「順從導向（Compliant）」傾向親近他人、渴望被愛與認同。" },
+            { id: 95, ch: 5, q: "應付社會環境的行為方式而形成的人格中,凸顯個人對焦慮的敵對感,不信任他人對自己的情感與關懷,想要爭權而成為強者、戰勝別人,以壓迫別人來對抗焦慮,這種導向通常不為挑戰,並展現剛毅、領導等特質。此為何種導向的人際傾向?", options: ["疏離導向", "順從導向", "消費導向", "侵略導向"], ans: 3, exp: "「侵略導向（Aggressive）」傾向對抗他人、追求權力、競爭勝利與卓越地位。" },
+            { id: 96, ch: 5, q: "應付社會環境的行為方式而形成的人格中,凸顯個人對焦慮的孤獨感,選擇與外界疏離,沉靜在自我的世界中追求自由、獨立,與其他人較無情感聯結,是屬於較獨立自主的人格取向。此為何種導向的人際傾向?", options: ["消費導向", "順從導向", "疏離導向", "侵略導向"], ans: 2, exp: "「疏離導向（Detached）」傾向遠離他人、重視個人獨立自由與自主空間。" },
+            { id: 97, ch: 5, q: "Costa 與 McCrae 知名的五大人格特質分類構面,分別為哪五大類? 甲.親和性 乙.外向性 丙.理想性 丁.外向性(嚴謹性) 戊.冒險性 己.情緒穩定性 庚.開放性 辛.自我性", options: ["甲丙丁戊己", "乙丁戊庚辛", "甲丙戊己辛", "甲乙丁己庚"], ans: 3, exp: "Big Five 五大人格特質（OCEAN）為：開放性(庚)、嚴謹性(丁)、外向性(乙)、親和性(甲)、情緒穩定性/神經質(己)。" },
+            { id: 98, ch: 5, q: "請依據消費者創新性的程度來排序 甲.晚期大眾 乙.早期採用者 丙.早期大眾 丁.落後者 戊.創新者", options: ["乙丙甲戊丁", "戊乙丙甲丁", "丙戊乙甲丁", "戊乙甲丙丁"], ans: 1, exp: "創新擴散採用者順序由快至慢為：戊(創新者) → 乙(早期採用者) → 丙(早期大眾) → 甲(晚期大眾) → 丁(落後者)。" },
+            { id: 99, ch: 5, q: "Jennifer Aaker 發展的品牌人格量表中包含哪些構面? 甲.純真 乙.溫柔 丙.刺激 丁.高尚 戊.精緻 己.粗曠 庚.能力 辛.內斂", options: ["甲丙丁己庚", "甲乙丁戊辛", "乙丙戊己庚", "乙丁己庚辛"], ans: 0, exp: "Jennifer Aaker 品牌人格五大構面為：純真(甲)、刺激(丙)、能力/稱職(庚)、高尚/精緻(丁)、粗獷(己)。" },
+            { id: 100, ch: 5, q: "以下何者非自我概念的組成元素?", options: ["理想的自我", "真實的自我", "虛擬的自我", "社會的自我"], ans: 2, exp: "自我概念主要包含真實自我、理想自我、社會自我與理想社會自我，「虛擬的自我」非傳統組成元素。" },
+            { id: 101, ch: 5, q: "以下何者非自我概念的形成方式?", options: ["自我評價", "量表評估", "反射評估", "社會比較"], ans: 1, exp: "自我概念主要透過自我評價、反射評估（他人眼光）與社會比較形成，「量表評估」為研究測量工具。" },
+            { id: 102, ch: 5, q: "從別人對自己的行為,來猜測自己是個怎樣的人,也就是以別人對自己的評價作為自我借鏡,來反映自己的特性,個人對自我的看法有相當大的程度是受到他人的影響。此種自我概念主要是透過何種方式形成?", options: ["自我評價", "社會比較", "反射評估", "價值判斷"], ans: 2, exp: "以他人評價作為鏡子來認識自己，稱為「反射評估（Reflected Appraisal）」。" },
+            { id: 103, ch: 5, q: "下列何者非組成消費者生活型態的元素?", options: ["信念", "情境", "產品", "個人"], ans: 0, exp: "生活型態分析架構由「個人（AIO特質）」、「產品（消費行為）」與「情境（使用場合）」三大元素交織而成。" },
+            { id: 104, ch: 5, q: "AIO 量表分別為哪三個構面? 甲.態度 乙.活動 丙.興趣 丁.點子 戊.意見 己.行為 庚.注意", options: ["甲丙己", "乙丁庚", "丙丁戊", "乙丙戊"], ans: 3, exp: "AIO 生活型態量表測量三大構面：Activities（活動，乙）、Interests（興趣，丙）、Opinions（意見，戊）。" },
+            { id: 105, ch: 5, q: "VALS 量表分為水平面與垂直面,水平面是以自我導向分為以下哪三類? 甲.成就 乙.興趣 丙.理想 丁.社會 戊.意見 己.自我表現 庚.自我實現", options: ["甲丙戊", "乙戊己", "甲丙己", "乙丁庚"], ans: 2, exp: "VALS2 水平面的三大主要動機導向為：理想導向(丙)、成就導向(甲)、自我表現導向(己)。" },
+            { id: 106, ch: 5, q: "位於VALS 系統的最頂端,通常是具有高度自尊與資源的主宰型消費者,常扮演變革領導者,對於新觀念或新技術的接受度很高,常是政商界的領袖,對於自己的形象相當重視,生活也充滿變化與挑戰。此為VALS2系統中的哪一類消費者?", options: ["奮鬥者", "創新者", "成就者", "思考者"], ans: 1, exp: "創新者（Innovators）位於 VALS2 最頂端，擁有最豐富的資源與高度創新接受度。" },
+            { id: 107, ch: 5, q: "主要為理想動機所驅動,通常是指成熟、滿足現況的消費者,崇尚秩序、知識與責任,大多受過高等教育,在決策過程中會主動蒐集資訊,但偏向保守與務實,注重產品的價值、功能與耐久性;喜愛適度地維持現狀,但也試圖接納新觀念。此為VALS2系統中的哪一類消費者?", options: ["創新者", "信服者", "思考者", "經驗者"], ans: 2, exp: "思考者（Thinkers）屬於高資源、理想導向群體，重視理性資訊、知識與產品實用耐久性。" },
+            { id: 108, ch: 5, q: "關切自我是否能獲他人敬重,追求自我認同以及成功形象;金錢對於他們而言是成功的象徵,縱使努力奮鬥,但往往缺乏足夠資源達成目標,也無法獲取足夠的金錢,他們喜愛時髦的產品,購物不但是休閒,也是用來向同儕證明自己購買能力的行為。此為VALS2系統中的哪一類消費者?", options: ["奮鬥者", "成就者", "信服者", "經驗者"], ans: 0, exp: "奮鬥者（Strivers）屬於低資源、成就導向群體，渴望成功形象但經濟資源有限，常透過時髦消費證明自己。" },
+            { id: 109, ch: 5, q: "通常是指年輕、熱情且衝動的消費者;他們承擔風險、追求新奇與刺激,勇敢嘗試具有高風險的產品和活動;由於年紀輕,尚未形成穩定的生命價值、行為與政治歸屬;可支配所得大多花費於社交、流行娛樂上,常出現衝動購買行為。此為VALS2系統中的哪一類消費者?", options: ["信服者", "掙扎者", "創新者", "經驗者"], ans: 3, exp: "經驗者（Experiencers）屬於高資源、自我表現導向群體，年輕有活力、追求刺激與流行娛樂。" },
+            { id: 110, ch: 5, q: "處於 VALS 系統的最底端,通常是缺乏資源的貧窮且教育程度低的消費者;覺得世事無常,對於現況則較為關心,如關注飲食取得以及醫療照顧,他們追求安全感,同時也是品牌忠誠度極高的消費者。此為VALS2系統中的哪一類消費者?", options: ["創新者", "信服者", "掙扎者", "奮鬥者"], ans: 2, exp: "掙扎者（Survivors）位於 VALS2 最底端，資源最有限，專注於基本生活溫飽與安全感，對熟悉品牌忠誠度高。" }
+        ];
+
+        // ==========================================
+        // 本機儲存與狀態管理
+        // ==========================================
+        const STORAGE_KEYS = {
+            FAV: 'cb1151_favorites_v1',
+            MISTAKES: 'cb1151_mistakes_v1', // { [qId]: { count, lastWrongOpt, timestamp } }
+            STATS: 'cb1151_stats_v1'        // { practicedIds: [], totalAnswered: 0, totalCorrect: 0 }
+        };
+
+        let state = {
+            currentTab: 'study',
+            favorites: new Set(),
+            mistakes: {},
+            stats: {
+                practicedIds: new Set(),
+                totalAnswered: 0,
+                totalCorrect: 0
+            },
+            // 講義模式狀態
+            studyChapter: 'all',
+            studyFavOnly: false,
+            globalShowAnswers: true,
+            peekedIds: new Set(), // 遮蔽模式下單題偷看答案的 ID
+            // 測驗設定
+            quizCount: 50,
+            // 進行中的測驗
+            activeQuiz: {
+                questions: [],
+                userAnswers: {},
+                flagged: new Set(),
+                currIdx: 0,
+                mode: 'instant', // 'instant' | 'exam'
+                isMistakeRetry: false,
+                timerId: null,
+                seconds: 0
+            },
+            // 錯題中心篩選
+            wrongChapter: 'all'
+        };
+
+        function loadState() {
+            try {
+                const fav = localStorage.getItem(STORAGE_KEYS.FAV);
+                if (fav) state.favorites = new Set(JSON.parse(fav));
+
+                const mis = localStorage.getItem(STORAGE_KEYS.MISTAKES);
+                if (mis) state.mistakes = JSON.parse(mis);
+
+                const st = localStorage.getItem(STORAGE_KEYS.STATS);
+                if (st) {
+                    const parsed = JSON.parse(st);
+                    state.stats.practicedIds = new Set(parsed.practicedIds || []);
+                    state.stats.totalAnswered = parsed.totalAnswered || 0;
+                    state.stats.totalCorrect = parsed.totalCorrect || 0;
+                }
+            } catch (e) {
+                console.error("載入本機資料錯誤:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.FAV, JSON.stringify([...state.favorites]));
+                localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify(state.mistakes));
+                localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify({
+                    practicedIds: [...state.stats.practicedIds],
+                    totalAnswered: state.stats.totalAnswered,
+                    totalCorrect: state.stats.totalCorrect
+                }));
+            } catch (e) {
+                console.error("儲存本機資料錯誤:", e);
+            }
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            document.getElementById('stat-practiced').textContent = state.stats.practicedIds.size;
+
+            const accEl = document.getElementById('stat-accuracy');
+            if (state.stats.totalAnswered > 0) {
+                const pct = Math.round((state.stats.totalCorrect / state.stats.totalAnswered) * 100);
+                accEl.textContent = `${pct}%`;
+            } else {
+                accEl.textContent = `--%`;
+            }
+
+            const mistakeCount = Object.keys(state.mistakes).length;
+            document.getElementById('stat-wrong').textContent = mistakeCount;
+            document.getElementById('stat-favorites').textContent = state.favorites.size;
+            document.getElementById('setup-fav-count').textContent = state.favorites.size;
+
+            const badge = document.getElementById('nav-wrong-badge');
+            if (mistakeCount > 0) {
+                badge.textContent = mistakeCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 分頁切換
+        // ==========================================
+        function switchTab(tab) {
+            state.currentTab = tab;
+            ['study', 'quiz', 'wrong'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tab) {
+                    btn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white text-indigo-600 shadow-xs";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900";
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'study') renderStudyList();
+            if (tab === 'wrong') renderWrongList();
+            if (tab === 'quiz') updateDashboard();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 模組 1：講義瀏覽模式
+        // ==========================================
+        function setChapterFilter(ch) {
+            state.studyChapter = ch;
+            document.querySelectorAll('.ch-chip').forEach(btn => {
+                btn.className = "ch-chip px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            });
+            const active = document.getElementById(`ch-btn-${ch}`);
+            if (active) {
+                active.className = "ch-chip px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
+            }
+            renderStudyList();
+        }
+
+        function toggleFavoriteOnlyFilter() {
+            state.studyFavOnly = !state.studyFavOnly;
+            const btn = document.getElementById('btn-fav-filter');
+            if (state.studyFavOnly) {
+                btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white border border-amber-500 shadow-xs transition flex items-center gap-1.5";
+            } else {
+                btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5";
+            }
+            renderStudyList();
+        }
+
+        function jumpToFavorites() {
+            switchTab('study');
+            state.studyChapter = 'all';
+            state.studyFavOnly = false;
+            setChapterFilter('all');
+            toggleFavoriteOnlyFilter();
+        }
+
+        function clearStudySearch() {
+            document.getElementById('study-search').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderStudyList();
+        }
+
+        function handleGlobalAnswerToggle() {
+            state.globalShowAnswers = document.getElementById('toggle-global-answers').checked;
+            state.peekedIds.clear();
+            const hint = document.getElementById('peek-hint');
+            if (state.globalShowAnswers) {
+                hint.classList.add('hidden');
+            } else {
+                hint.classList.remove('hidden');
+            }
+            renderStudyList();
+        }
+
+        function togglePeekAnswer(qId) {
+            if (state.peekedIds.has(qId)) {
+                state.peekedIds.delete(qId);
+            } else {
+                state.peekedIds.add(qId);
+            }
+            renderStudyList();
+        }
+
+        function toggleFavorite(qId) {
+            if (state.favorites.has(qId)) {
+                state.favorites.delete(qId);
+            } else {
+                state.favorites.add(qId);
+            }
+            saveState();
+            if (state.currentTab === 'study') renderStudyList();
+            if (state.currentTab === 'quiz') updateQuizTopIcons();
+        }
+
+        function printLecture() {
+            if (!state.globalShowAnswers) {
+                openModal("列印提示", "目前為「隱藏答案」背誦模式，確定要直接列印無答案練習卷嗎？（若需含解答講義，請先開啟上方「顯示答案與解析」）", () => window.print());
+            } else {
+                window.print();
+            }
+        }
+
+        function renderStudyList() {
+            const container = document.getElementById('study-list');
+            const kw = document.getElementById('study-search').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            kw ? clearBtn.classList.remove('hidden') : clearBtn.classList.add('hidden');
+
+            const filtered = QUESTION_BANK.filter(item => {
+                if (state.studyChapter !== 'all' && item.ch !== state.studyChapter) return false;
+                if (state.studyFavOnly && !state.favorites.has(item.id)) return false;
+                if (kw) {
+                    const matchId = item.id.toString() === kw || `第${item.id}題`.includes(kw);
+                    const matchQ = item.q.toLowerCase().includes(kw);
+                    const matchOpt = item.options.some(o => o.toLowerCase().includes(kw));
+                    const matchExp = item.exp.toLowerCase().includes(kw);
+                    return matchId || matchQ || matchOpt || matchExp;
+                }
+                return true;
+            });
+
+            document.getElementById('study-visible-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+                        <i data-lucide="search-x" class="w-12 h-12 text-slate-300 mx-auto"></i>
+                        <h3 class="text-base font-bold text-slate-700">找不到符合條件的題目</h3>
+                        <p class="text-xs text-slate-500">請嘗試更換搜尋關鍵字或切換章節篩選</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isFav = state.favorites.has(item.id);
+                const mistakeInfo = state.mistakes[item.id];
+                const isAnswerVisible = state.globalShowAnswers || state.peekedIds.has(item.id);
+
+                const optionsHtml = item.options.map((opt, idx) => {
+                    const isCorrect = idx === item.ans;
+                    const highlight = isAnswerVisible && isCorrect;
+                    return `
+                        <div class="flex items-start gap-3 p-3 rounded-xl border text-sm transition ${
+                            highlight 
+                                ? 'bg-emerald-50/90 border-emerald-400 text-emerald-950 font-semibold' 
+                                : 'bg-slate-50/70 border-slate-200/80 text-slate-700'
+                        }">
+                            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                highlight ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                            }">${OPTION_LABELS[idx]}</span>
+                            <span class="flex-1 pt-0.5 leading-relaxed">${escapeHtml(opt)}</span>
+                            ${highlight ? '<span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-md font-bold shrink-0">正解</span>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6 hover:border-indigo-200 transition">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 bg-indigo-600 text-white text-xs font-bold rounded-md">第 ${item.id} 題</span>
+                                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${CHAPTER_META[item.ch].short}</span>
+                                    ${mistakeInfo ? `<span class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-md">曾答錯 ${mistakeInfo.count} 次</span>` : ''}
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed pt-0.5">${escapeHtml(item.q)}</h3>
+                            </div>
+
+                            <div class="no-print flex items-center gap-1.5 shrink-0">
+                                ${!state.globalShowAnswers ? `
+                                    <button onclick="togglePeekAnswer(${item.id})" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition flex items-center gap-1 ${
+                                        state.peekedIds.has(item.id)
+                                            ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600'
+                                    }">
+                                        <i data-lucide="${state.peekedIds.has(item.id) ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                        <span>${state.peekedIds.has(item.id) ? '隱藏' : '偷看答案'}</span>
+                                    </button>
+                                ` : ''}
+                                <button onclick="toggleFavorite(${item.id})" class="p-2 rounded-xl border transition ${
+                                    isFav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'bg-white border-slate-200 text-slate-400 hover:text-amber-500'
+                                }" title="${isFav ? '取消重點收藏' : '加入重點收藏'}">
+                                    <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+
+                        ${isAnswerVisible ? `
+                            <div class="mt-4 p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-xl text-sm text-slate-800 flex items-start gap-2.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                                <div><span class="font-bold text-indigo-900">核心解析（答案 ${OPTION_LABELS[item.ans]}）：</span>${escapeHtml(item.exp)}</div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 模組 2：線上模擬測驗
+        // ==========================================
+        function selectQuizCount(count) {
+            state.quizCount = count;
+            document.querySelectorAll('.q-count-btn').forEach(btn => {
+                if (Number(btn.dataset.count) === count) {
+                    btn.className = "q-count-btn active border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold py-2.5 px-3 rounded-xl text-sm transition";
+                } else {
+                    btn.className = "q-count-btn border border-slate-200 hover:border-indigo-300 text-slate-700 font-medium py-2.5 px-3 rounded-xl text-sm transition";
+                }
+            });
+        }
+
+        function onQuizScopeChange() {
+            const scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+            if (scope === 'favorite') {
+                selectQuizCount(110);
+            }
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(customPool = null, isMistakeRetry = false) {
+            let pool = [];
+
+            if (customPool) {
+                pool = shuffle(customPool);
+            } else {
+                const scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+                const order = document.querySelector('input[name="quiz-order"]:checked').value;
+
+                if (scope === 'all') {
+                    pool = [...QUESTION_BANK];
+                } else if (scope === 'favorite') {
+                    pool = QUESTION_BANK.filter(q => state.favorites.has(q.id));
+                    if (pool.length === 0) {
+                        openModal("尚無收藏題目", "您目前尚未加入任何「重點星號收藏」題目，請先至「講義瀏覽」標記星號後再使用此功能。", () => {});
+                        return;
+                    }
+                } else {
+                    const chNum = Number(scope);
+                    pool = QUESTION_BANK.filter(q => q.ch === chNum);
+                }
+
+                if (order === 'random') pool = shuffle(pool);
+                pool = pool.slice(0, state.quizCount);
+            }
+
+            if (pool.length === 0) return;
+
+            const mode = isMistakeRetry ? 'instant' : document.querySelector('input[name="quiz-mode"]:checked').value;
+
+            clearInterval(state.activeQuiz.timerId);
+            state.activeQuiz = {
+                questions: pool,
+                userAnswers: {},
+                flagged: new Set(),
+                currIdx: 0,
+                mode: mode,
+                isMistakeRetry: isMistakeRetry,
+                seconds: 0,
+                timerId: setInterval(() => {
+                    state.activeQuiz.seconds++;
+                    const m = String(Math.floor(state.activeQuiz.seconds / 60)).padStart(2, '0');
+                    const s = String(state.activeQuiz.seconds % 60).padStart(2, '0');
+                    document.getElementById('quiz-timer').textContent = `${m}:${s}`;
+                }, 1000)
+            };
+
+            document.getElementById('quiz-setup').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+
+            document.getElementById('quiz-badge').textContent = isMistakeRetry ? '錯題專案重測' : (mode === 'instant' ? '即時練習模式' : '模擬考試模式');
+            document.getElementById('quiz-total-num').textContent = pool.length;
+            document.getElementById('quiz-timer').textContent = '00:00';
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const { questions, userAnswers, flagged, currIdx, mode } = state.activeQuiz;
+            const q = questions[currIdx];
+            const selected = userAnswers[currIdx];
+            const hasAnswered = selected !== undefined;
+
+            document.getElementById('quiz-curr-num').textContent = currIdx + 1;
+            document.getElementById('quiz-progress').style.width = `${((currIdx + 1) / questions.length) * 100}%`;
+            document.getElementById('q-chapter-tag').textContent = CHAPTER_META[q.ch].short;
+            document.getElementById('q-orig-id').textContent = q.id;
+            document.getElementById('q-title').textContent = q.q;
+
+            updateQuizTopIcons();
+
+            // 選項渲染
+            const optBox = document.getElementById('q-options-box');
+            optBox.innerHTML = q.options.map((opt, idx) => {
+                let cardStyle = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+                let badgeStyle = "bg-slate-100 text-slate-600 border-slate-300";
+                let iconHtml = "";
+
+                if (mode === 'instant' && hasAnswered) {
+                    if (idx === q.ans) {
+                        cardStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                        badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+                        iconHtml = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>`;
+                    } else if (idx === selected) {
+                        cardStyle = "border-rose-500 bg-rose-50 text-rose-950 font-semibold";
+                        badgeStyle = "bg-rose-600 text-white border-rose-600";
+                        iconHtml = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>`;
+                    } else {
+                        cardStyle = "border-slate-200 opacity-55 text-slate-600";
+                    }
+                } else if (selected === idx) {
+                    cardStyle = "border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold ring-1 ring-indigo-600";
+                    badgeStyle = "bg-indigo-600 text-white border-indigo-600";
+                }
+
+                const locked = (mode === 'instant' && hasAnswered);
+
+                return `
+                    <button type="button" ${locked ? 'disabled' : ''} onclick="chooseOption(${idx})"
+                        class="w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${cardStyle} ${locked ? 'cursor-default' : 'cursor-pointer'}">
+                        <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeStyle}">
+                            ${OPTION_LABELS[idx]}
+                        </span>
+                        <span class="flex-1 text-sm sm:text-base leading-relaxed">${escapeHtml(opt)}</span>
+                        ${iconHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // 即時練習解析區
+            const expBox = document.getElementById('q-instant-exp');
+            if (mode === 'instant' && hasAnswered) {
+                const isRight = selected === q.ans;
+                expBox.classList.remove('hidden', 'border-emerald-300', 'bg-emerald-50/80', 'border-rose-300', 'bg-rose-50/80');
+                const hEl = document.getElementById('q-instant-header');
+                const tEl = document.getElementById('q-instant-text');
+
+                if (isRight) {
+                    expBox.classList.add('border-emerald-300', 'bg-emerald-50/80');
+                    hEl.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i><span class="text-emerald-800">答對了！</span>`;
+                } else {
+                    expBox.classList.add('border-rose-300', 'bg-rose-50/80');
+                    hEl.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i><span class="text-rose-800">答錯了！正確答案是 (${OPTION_LABELS[q.ans]})</span>`;
+                }
+                tEl.textContent = `觀念解析：${q.exp}`;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // 上一題 / 下一題按鈕
+            document.getElementById('btn-prev').disabled = currIdx === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (currIdx === questions.length - 1) {
+                nextBtn.innerHTML = `<span>完成並交卷</span><i data-lucide="check" class="w-5 h-5"></i>`;
+                nextBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition";
+            } else {
+                nextBtn.innerHTML = `<span>下一題</span><i data-lucide="chevron-right" class="w-5 h-5"></i>`;
+                nextBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition";
+            }
+
+            renderQuizGrid();
+            lucide.createIcons();
+        }
+
+        function renderQuizGrid() {
+            const grid = document.getElementById('quiz-grid');
+            const { questions, userAnswers, flagged, currIdx, mode } = state.activeQuiz;
+            document.getElementById('quiz-answered-num').textContent = Object.keys(userAnswers).length;
+
+            grid.innerHTML = questions.map((q, idx) => {
+                const isCurr = idx === currIdx;
+                const isFlagged = flagged.has(idx);
+                const answered = userAnswers[idx] !== undefined;
+
+                let cls = "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                if (answered) {
+                    if (mode === 'instant') {
+                        cls = userAnswers[idx] === q.ans ? "bg-emerald-500 text-white font-bold" : "bg-rose-500 text-white font-bold";
+                    } else {
+                        cls = "bg-emerald-500 text-white font-bold";
+                    }
+                } else if (isFlagged) {
+                    cls = "bg-amber-400 text-slate-900 font-bold";
+                }
+
+                if (isCurr) cls += " ring-2 ring-indigo-600 ring-offset-1";
+
+                return `
+                    <button onclick="jumpQuestion(${idx})" class="h-9 rounded-lg text-xs font-medium transition relative flex items-center justify-center ${cls}">
+                        ${idx + 1}
+                        ${isFlagged ? '<span class="w-2 h-2 rounded-full bg-amber-500 border border-white absolute -top-0.5 -right-0.5"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseOption(optIdx) {
+            const { userAnswers, currIdx, mode } = state.activeQuiz;
+            if (mode === 'instant' && userAnswers[currIdx] !== undefined) return;
+            state.activeQuiz.userAnswers[currIdx] = optIdx;
+            renderQuizQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.activeQuiz.currIdx > 0) {
+                state.activeQuiz.currIdx--;
+                renderQuizQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const { currIdx, questions } = state.activeQuiz;
+            if (currIdx < questions.length - 1) {
+                state.activeQuiz.currIdx++;
+                renderQuizQuestion();
+            } else {
+                confirmSubmitQuiz();
+            }
+        }
+
+        function jumpQuestion(idx) {
+            state.activeQuiz.currIdx = idx;
+            renderQuizQuestion();
+        }
+
+        function toggleCurrentFlag() {
+            const idx = state.activeQuiz.currIdx;
+            if (state.activeQuiz.flagged.has(idx)) {
+                state.activeQuiz.flagged.delete(idx);
+            } else {
+                state.activeQuiz.flagged.add(idx);
+            }
+            updateQuizTopIcons();
+            renderQuizGrid();
+        }
+
+        function toggleCurrentFav() {
+            const q = state.activeQuiz.questions[state.activeQuiz.currIdx];
+            toggleFavorite(q.id);
+        }
+
+        function updateQuizTopIcons() {
+            const { questions, currIdx, flagged } = state.activeQuiz;
+            const q = questions[currIdx];
+
+            const flagBtn = document.getElementById('quiz-flag-btn');
+            const isFlag = flagged.has(currIdx);
+            flagBtn.className = `p-2 rounded-xl border transition ${isFlag ? 'bg-amber-50 border-amber-400 text-amber-600' : 'border-slate-200 hover:bg-amber-50 text-slate-400'}`;
+            flagBtn.innerHTML = `<i data-lucide="flag" class="w-4 h-4 ${isFlag ? 'fill-amber-400' : ''}"></i>`;
+
+            const favBtn = document.getElementById('quiz-fav-btn');
+            const isFav = state.favorites.has(q.id);
+            favBtn.className = `p-2 rounded-xl border transition ${isFav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 hover:bg-amber-50 text-slate-400'}`;
+            favBtn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>`;
+            lucide.createIcons();
+        }
+
+        function confirmSubmitQuiz() {
+            const { questions, userAnswers } = state.activeQuiz;
+            const unans = questions.length - Object.keys(userAnswers).length;
+            if (unans > 0) {
+                openModal(
+                    "尚有未作答題目",
+                    `您還有 ${unans} 題尚未作答（未作答將計為答錯），確定要現在交卷嗎？`,
+                    () => finishQuiz()
+                );
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(state.activeQuiz.timerId);
+            const { questions, userAnswers, seconds } = state.activeQuiz;
+
+            let correct = 0;
+            let wrong = 0;
+            const chStats = {
+                3: { total: 0, correct: 0 },
+                4: { total: 0, correct: 0 },
+                5: { total: 0, correct: 0 }
+            };
+
+            const sessionWrongQuestions = [];
+
+            questions.forEach((q, idx) => {
+                const uAns = userAnswers[idx];
+                const isRight = uAns === q.ans;
+
+                chStats[q.ch].total++;
+                state.stats.practicedIds.add(q.id);
+                state.stats.totalAnswered++;
+
+                if (isRight) {
+                    correct++;
+                    chStats[q.ch].correct++;
+                    state.stats.totalCorrect++;
+                } else {
+                    wrong++;
+                    sessionWrongQuestions.push(q);
+                    const prev = state.mistakes[q.id] || { count: 0 };
+                    state.mistakes[q.id] = {
+                        count: prev.count + 1,
+                        lastWrongOpt: uAns !== undefined ? uAns : -1,
+                        timestamp: Date.now()
+                    };
+                }
+            });
+
+            state.lastSessionWrong = sessionWrongQuestions;
+            saveState();
+
+            // 計算滿分 100 制分數（若為50題則剛好每題2分）
+            const score = Math.round((correct / questions.length) * 100);
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-correct').textContent = correct;
+            document.getElementById('res-total').textContent = questions.length;
+            document.getElementById('res-wrong').textContent = wrong;
+            document.getElementById('res-time').textContent = `${m}:${s}`;
+
+            // 渲染各章節得分長條圖
+            const barsContainer = document.getElementById('chapter-breakdown-bars');
+            barsContainer.innerHTML = [3, 4, 5].map(ch => {
+                const st = chStats[ch];
+                if (st.total === 0) return '';
+                const pct = Math.round((st.correct / st.total) * 100);
+                const barColor = pct >= 80 ? 'bg-emerald-500' : (pct >= 60 ? 'bg-indigo-500' : 'bg-rose-500');
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-slate-700">${CHAPTER_META[ch].full}</span>
+                            <span class="text-slate-600">${st.correct} / ${st.total} 題 (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 立即重測本次錯題按鈕
+            const retryBtn = document.getElementById('btn-retry-session-wrong');
+            if (sessionWrongQuestions.length > 0) {
+                document.getElementById('session-wrong-count').textContent = sessionWrongQuestions.length;
+                retryBtn.classList.remove('hidden');
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            renderQuizReview();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retrySessionWrongQuestions() {
+            if (state.lastSessionWrong && state.lastSessionWrong.length > 0) {
+                startQuiz(state.lastSessionWrong, true);
+            }
+        }
+
+        function renderQuizReview() {
+            const container = document.getElementById('quiz-review-list');
+            const onlyWrong = document.getElementById('res-filter-wrong').checked;
+            const { questions, userAnswers } = state.activeQuiz;
+
+            const list = questions.map((q, idx) => ({ q, idx, uAns: userAnswers[idx] }))
+                .filter(item => !onlyWrong || item.uAns !== item.q.ans);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">全部答對，太厲害了！ 🎉</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(({ q, idx, uAns }) => {
+                const isRight = uAns === q.ans;
+                const uText = uAns !== undefined ? `(${OPTION_LABELS[uAns]}) ${q.options[uAns]}` : '未作答';
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isRight ? 'border-emerald-200' : 'border-rose-200'} p-5 space-y-3 shadow-xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${isRight ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                    第 ${idx + 1} 題 (題庫 #${q.id})
+                                </span>
+                                <h4 class="font-bold text-slate-900 text-base">${escapeHtml(q.q)}</h4>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isRight ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">
+                                ${isRight ? '答對' : '答錯'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            <div class="p-2.5 rounded-xl ${isRight ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}">
+                                <span class="font-semibold">您的選擇：</span>${escapeHtml(uText)}
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900">
+                                <span class="font-semibold">正確答案：</span>(${OPTION_LABELS[q.ans]}) ${escapeHtml(q.options[q.ans])}
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl text-xs sm:text-sm text-slate-800">
+                            <span class="font-bold text-indigo-900">觀念解析：</span>${escapeHtml(q.exp)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetQuizToSetup() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-setup').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 模組 3：錯題複習中心
+        // ==========================================
+        function setWrongChapterFilter(ch) {
+            state.wrongChapter = ch;
+            document.querySelectorAll('.w-ch-chip').forEach(btn => {
+                btn.className = "w-ch-chip px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            });
+            const active = document.getElementById(`w-ch-${ch}`);
+            if (active) {
+                active.className = "w-ch-chip px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white transition";
+            }
+            renderWrongList();
+        }
+
+        function renderWrongList() {
+            const allWrongIds = Object.keys(state.mistakes).map(Number);
+            const sortBy = document.getElementById('wrong-sort').value;
+
+            document.getElementById('wrong-total-badge').textContent = allWrongIds.length;
+
+            const emptyEl = document.getElementById('wrong-empty');
+            const listEl = document.getElementById('wrong-list');
+            const retryBtn = document.getElementById('btn-wrong-quiz');
+            const clearBtn = document.getElementById('btn-clear-all-wrong');
+            const toolbar = document.getElementById('wrong-toolbar');
+
+            if (allWrongIds.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.innerHTML = '';
+                retryBtn.disabled = true;
+                clearBtn.classList.add('hidden');
+                toolbar.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            retryBtn.disabled = false;
+            clearBtn.classList.remove('hidden');
+            toolbar.classList.remove('hidden');
+
+            // 篩選與排序
+            let items = allWrongIds
+                .map(id => ({ q: QUESTION_BANK.find(item => item.id === id), info: state.mistakes[id] }))
+                .filter(entry => entry.q && (state.wrongChapter === 'all' || entry.q.ch === state.wrongChapter));
+
+            if (sortBy === 'count') {
+                items.sort((a, b) => b.info.count - a.info.count || a.q.id - b.q.id);
+            } else if (sortBy === 'recent') {
+                items.sort((a, b) => b.info.timestamp - a.info.timestamp);
+            } else {
+                items.sort((a, b) => a.q.id - b.q.id);
+            }
+
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">此章節目前沒有錯題紀錄 🎉</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(({ q, info }) => {
+                const dateStr = new Date(info.timestamp).toLocaleDateString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const lastWrongLabel = info.lastWrongOpt >= 0 ? `(${OPTION_LABELS[info.lastWrongOpt]}) ${q.options[info.lastWrongOpt]}` : '未作答';
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 bg-slate-800 text-white text-xs font-bold rounded-md">第 ${q.id} 題</span>
+                                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${CHAPTER_META[q.ch].short}</span>
+                                    <span class="text-xs bg-rose-100 text-rose-700 font-bold px-2.5 py-0.5 rounded-md">累計錯誤 ${info.count} 次</span>
+                                    <span class="text-xs text-slate-400">最近：${dateStr}</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed pt-0.5">${escapeHtml(q.q)}</h3>
+                            </div>
+
+                            <button onclick="markQuestionMastered(${q.id})" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shrink-0 self-end sm:self-start">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>已熟練（移出錯題本）</span>
+                            </button>
+                        </div>
+
+                        <!-- 上次誤選提示 -->
+                        <div class="text-xs bg-rose-50/80 border border-rose-200/80 text-rose-800 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                            <i data-lucide="x-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                            <span>上次誤選：<strong class="font-semibold">${escapeHtml(lastWrongLabel)}</strong></span>
+                        </div>
+
+                        <!-- 四個選項展示 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${q.options.map((opt, idx) => {
+                                const isCorrect = idx === q.ans;
+                                const isLastWrong = idx === info.lastWrongOpt;
+                                return `
+                                    <div class="flex items-start gap-2.5 p-3 rounded-xl border text-sm ${
+                                        isCorrect 
+                                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold' 
+                                            : (isLastWrong ? 'bg-rose-50/40 border-rose-200 text-rose-900' : 'bg-slate-50 border-slate-200 text-slate-600')
+                                    }">
+                                        <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                                            isCorrect ? 'bg-emerald-600 text-white' : (isLastWrong ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 text-slate-500')
+                                        }">${OPTION_LABELS[idx]}</span>
+                                        <span class="flex-1 pt-0.5">${escapeHtml(opt)}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-xl text-sm text-slate-800 flex items-start gap-2">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                            <div><span class="font-bold text-indigo-900">觀念解析：</span>${escapeHtml(q.exp)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function markQuestionMastered(qId) {
+            delete state.mistakes[qId];
+            saveState();
+            renderWrongList();
+        }
+
+        function confirmClearAllWrong() {
+            openModal(
+                "清空錯題本",
+                "確定要清空所有錯題紀錄嗎？清空後將無法復原。",
+                () => {
+                    state.mistakes = {};
+                    saveState();
+                    renderWrongList();
+                }
+            );
+        }
+
+        function startMistakeQuiz() {
+            const wrongIds = Object.keys(state.mistakes).map(Number);
+            const pool = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+            if (pool.length === 0) return;
+            switchTab('quiz');
+            startQuiz(pool, true);
+        }
+
+        // ==========================================
+        // 鍵盤快捷鍵支援 (測驗進行中)
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            if (state.currentTab !== 'quiz') return;
+            if (document.getElementById('quiz-active').classList.contains('hidden')) return;
+            if (!document.getElementById('custom-modal').classList.contains('hidden')) return;
+
+            const k = e.key.toUpperCase();
+            if (['1', 'A'].includes(k)) chooseOption(0);
+            else if (['2', 'B'].includes(k)) chooseOption(1);
+            else if (['3', 'C'].includes(k)) chooseOption(2);
+            else if (['4', 'D'].includes(k)) chooseOption(3);
+            else if (e.key === 'ArrowLeft') prevQuestion();
+            else if (e.key === 'ArrowRight') nextQuestion();
+        });
+
+        // ==========================================
+        // 自訂 Modal 與安全跳脫函式
+        // ==========================================
+        let modalCallback = null;
+
+        function openModal(title, msg, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-msg').textContent = msg;
+            modalCallback = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            modalCallback = null;
+        }
+
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (modalCallback) modalCallback();
+            closeModal();
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateDashboard();
+            renderStudyList();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
